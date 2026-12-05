@@ -86,10 +86,10 @@ public sealed class WindowTests : IDisposable
         await TestData.SettleAsync();
         form.PaymentAmountBox.Text = "100,00";
         Click(form.AddPaymentButton);
-        await TestData.UntilAsync(() => DocumentService.Find(issued.Id)!.PaidAmount == 100m, "the part payment");
+        await TestData.UntilAsync(() => DocumentService.Find(issued.Id)!.PaidAmount == 100m && !form.IsBusy, "the part payment shown");
         Assert.Equal("138,00", form.PaymentAmountBox.Text);
         Click(form.AddPaymentButton);
-        await TestData.UntilAsync(() => DocumentService.Find(issued.Id)!.Status == DocumentStatus.Paid, "paid");
+        await TestData.UntilAsync(() => DocumentService.Find(issued.Id)!.Status == DocumentStatus.Paid && !form.IsBusy, "paid");
         Close(window);
     }
 

@@ -205,8 +205,16 @@ public static class CloudSyncService
     }
 
     /// <summary>Starts the background loop when this computer is connected.</summary>
+    /// <summary>The loop of the sync runs in the background (the tests sync themselves, one round at a time, with SyncOnceAsync).</summary>
+    internal static bool RunsInBackground { get; set; } = true;
+
     public static void Start()
     {
+        if (!RunsInBackground)
+        {
+            return;
+        }
+
         var cloud = SettingsService.Get().Cloud;
         if (!cloud.IsConnected || AccessPolicy.IsCloudDisabled)
         {
