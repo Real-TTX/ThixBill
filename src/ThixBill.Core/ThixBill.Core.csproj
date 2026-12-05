@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Models, business layer (static classes), infrastructure and the native parts of the desktop app (library format, sources, documents,
+    SMB shares) for Windows and macOS. No UI. Windows-only code is guarded by OperatingSystem.IsWindows() or [SupportedOSPlatform("windows")].
+    MatCloud/ is a COPY of the contract of MatCloud (routes, DTOs, MatCloudClient): never edited here, copied again with
+    node ../MatCloud/tools/contract-copy.js src/ThixBill.Core (see CLAUDE.md).
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(DesktopTargetFramework)</TargetFramework>
+    <RootNamespace>ThixBill.Core</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SupportedOSPlatformVersion Condition="'$(OS)' == 'Windows_NT'">10.0.17763.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixBill.Tests" />
+    <InternalsVisibleTo Include="ThixBill" />
+    <InternalsVisibleTo Include="ThixBill.UiTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- What the setup offers (SETUP-08): read by InstallerOptions, published in the update manifest by CI -->
+    <EmbeddedResource Include="installer.json" LogicalName="installer.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Documents, the same libraries as MatBill: QuestPDF (Community licence, free below 1 M USD revenue) draws the PDF (PDF/A-3b for ZUGFeRD),
+      ZUGFeRD-csharp (Apache 2.0) writes and reads the e-invoice (EN 16931, XRechnung), PdfPig (Apache 2.0) reads receipts.
+    -->
+    <PackageReference Include="QuestPDF" Version="2025.12.4" />
+    <PackageReference Include="ZUGFeRD-csharp" Version="18.0.1" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+</Project>
