@@ -11,7 +11,7 @@ after what it is, the PDF beside it – with `.thixbill/` (manifest, journals pe
 **No database in the library**; each computer keeps an index (`index.json`) as a cache. A library lives in a **folder** here, in a **cloud
 library** (a local folder ThixCloud mirrors file by file), on an **SMB share** (several computers at once) or in **MatBill** (its app API
 `/api/app/v1`: [docs/MATBILL-API.md](docs/MATBILL-API.md), MatBill `docs/APP-API.md`). **ThixCloud** = MatCloud (sibling repository
-`../MatCloud`, app id `bill`, contract 1.21.0, the general sync). UI language German, documents German; code, comments and identifiers English.
+`../MatCloud`, app id `bill`, contract 1.22.0, the general sync). UI language German, documents German; code, comments and identifiers English.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign), SQLite (Microsoft.Data.Sqlite, only
 the list of libraries), **QuestPDF** (Community licence, set in `InvoicePdf`'s static constructor), **ZUGFeRD-csharp**, **PdfPig** – the same

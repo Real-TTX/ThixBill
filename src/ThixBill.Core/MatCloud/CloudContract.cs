@@ -1,4 +1,4 @@
-// MatCloud.Contract 1.21.0 – a copy from MatCloud, do not edit here
+// MatCloud.Contract 1.22.0 – a copy from MatCloud, do not edit here
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -139,6 +139,9 @@ public static class CloudApps
     /// <summary>ThixGlide (one mouse and keyboard for several computers, over the edge of the screen): its computers (name, addresses, port, the fingerprint of its key), their arrangement and the pairings of the account in the general sync, so a computer of the same account is asked only once; never a private key.</summary>
     public const string Glide = "glide";
 
+    /// <summary>ThixPaper (document management for Windows and macOS, the desktop sibling of MatPaper): its libraries in the general sync; never a password or API key.</summary>
+    public const string Paper = "paper";
+
     /// <summary>ThixBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
     public const string Bill = "bill";
 
@@ -169,6 +172,7 @@ public static class CloudApps
         new(Sense, "ThixSense", "Hardware-Monitor: Warnungen, Protokolle, Sensor-Einstellungen und der Zustand aller Computer"),
         new(Bar, "ThixBar", "Widgets für Taskleiste und Menüleiste: Widgets, Skripte und Datenquellen auf allen Geräten"),
         new(Glide, "ThixGlide", "Eine Maus und Tastatur für mehrere Computer: Geräte, Anordnung und Kopplungen auf allen Geräten"),
+        new(Paper, "ThixPaper", "Dokumente verwalten: Bibliotheken (Ordner, NAS, MatPaper) auf allen Geräten"),
         new(Bill, "ThixBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
     ];
 

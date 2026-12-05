@@ -1,4 +1,4 @@
-// MatCloud.Contract 1.21.0 – a copy from MatCloud, do not edit here
+// MatCloud.Contract 1.22.0 – a copy from MatCloud, do not edit here
 namespace MatCloud.Contract.Store;
 
 /// <summary>
