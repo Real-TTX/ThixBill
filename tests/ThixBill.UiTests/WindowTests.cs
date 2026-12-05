@@ -74,7 +74,7 @@ public sealed class WindowTests : IDisposable
         Assert.True(DocumentService.List(false)[0].IsDraft);
 
         Click(form.IssueButton);
-        await TestData.UntilAsync(() => ConfirmDialog.Current is not null, "the question before issuing");
+        await TestData.UntilAsync(() => ConfirmDialog.Current is not null, "the question before issuing", () => Said(form));
         ConfirmDialog.Current!.Answer(true);
         await TestData.UntilAsync(() => DocumentService.List(false)[0].Number.Length > 0, "the invoice is issued");
         var issued = DocumentService.List(false)[0];
@@ -311,6 +311,10 @@ public sealed class WindowTests : IDisposable
 
     private static void Press(Control target, Key key, KeyModifiers modifiers = KeyModifiers.None) =>
         target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers, Source = target });
+
+    /// <summary>What a page says in its message bars now (for a test that waited in vain).</summary>
+    private static string Said(Control page) => string.Join(" | ", page.GetVisualDescendants().OfType<InfoBar>().Where(bar => bar.IsVisible)
+        .SelectMany(bar => bar.GetVisualDescendants().OfType<TextBlock>()).Select(text => text.Text).Where(text => !string.IsNullOrEmpty(text)));
 
     /// <summary>Whether the window shows this text where a person sees it.</summary>
     private static bool Shows(Control root, string text) => root.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == text && block.IsEffectivelyVisible);

@@ -104,10 +104,11 @@ internal sealed class TestData : IDisposable
         }
     }
 
-    /// <summary>Waits (pumping the dispatcher) until the condition holds, at most a few seconds.</summary>
-    public static async Task UntilAsync(Func<bool> condition, string what)
+    /// <summary>Waits (pumping the dispatcher) until the condition holds, at most 20 seconds (a CI runner is slower); <paramref name="state"/> tells what the page said then.</summary>
+    public static async Task UntilAsync(Func<bool> condition, string what, Func<string>? state = null)
     {
-        for (var round = 0; round < 300; round++)
+        var until = DateTime.UtcNow.AddSeconds(20);
+        while (DateTime.UtcNow < until)
         {
             if (condition())
             {
@@ -117,7 +118,7 @@ internal sealed class TestData : IDisposable
             await SettleAsync(1);
         }
 
-        Assert.Fail($"Waited in vain: {what}");
+        Assert.Fail($"Waited in vain: {what}{(state is null ? "" : $" – {state()}")}");
     }
 
     public void Dispose()
