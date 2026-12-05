@@ -70,7 +70,7 @@ public sealed class WindowTests : IDisposable
         form.Tabs.SelectedIndex = 0;
 
         Click(form.SaveButton);
-        await TestData.UntilAsync(() => DocumentService.List(false).Count == 1, "the draft is saved");
+        await TestData.UntilAsync(() => DocumentService.List(false).Count == 1 && !form.IsBusy && form.Document.Revision > 0, "the draft is saved and shown");
         Assert.True(DocumentService.List(false)[0].IsDraft);
 
         Click(form.IssueButton);

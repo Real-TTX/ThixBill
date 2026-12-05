@@ -28,6 +28,7 @@ internal sealed class TestData : IDisposable
         MatBillClient.HandlerForTests = null;
         FileSystemActions.ForTests = (action, path) => Actions.Add((action, path));
         CloudSyncService.ResetForTests();
+        LibraryService.RunsSeriesInBackground = false;
         AppClock.Pin(null);
         UseComputer("anna-pc");
     }

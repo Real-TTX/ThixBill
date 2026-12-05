@@ -67,7 +67,8 @@ public sealed class MatBillTests : IDisposable
         var customer = await CustomerService.SaveAsync(new Customer { Name = "Beispiel GmbH" });
         _server.ChangeOnServer(customer.Id, record => record["city"] = "Berlin");
 
-        Assert.True(await LibraryService.PollAsync());
+        // the watch loop may have taken the change already: what counts is that it is here
+        await LibraryService.PollAsync();
         Assert.Equal("Berlin", CustomerService.Find(customer.Id)!.City);
         var conflict = await Assert.ThrowsAsync<BusinessException>(() => CustomerService.SaveAsync(customer with { Phone = "1" }));
         Assert.Contains("inzwischen in MatBill", conflict.Message);

@@ -49,6 +49,7 @@ internal sealed class TestData : IDisposable
         CloudClient.HandlerForTests = null;
         Core.Sources.MatBillClient.HandlerForTests = null;
         CloudSyncService.ResetForTests();
+        LibraryService.RunsSeriesInBackground = false;
         AppClock.Pin(null);
         Ui.OpenExternalForTests = Opened.Add;
         FolderPicker.AnswerForTests = _ => PickedFolder;

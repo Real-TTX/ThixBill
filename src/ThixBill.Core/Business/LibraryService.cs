@@ -422,7 +422,7 @@ public static class LibraryService
             lastFullScan = AppClock.UtcNow;
             while (!session.Stopping.IsCancellationRequested)
             {
-                if (AppClock.UtcNow - lastSeries > SeriesInterval && _status.State == LibraryState.Ready && ReferenceEquals(_session, session))
+                if (RunsSeriesInBackground && AppClock.UtcNow - lastSeries > SeriesInterval && _status.State == LibraryState.Ready && ReferenceEquals(_session, session))
                 {
                     lastSeries = AppClock.UtcNow;
                     var run = await RecurringService.RunDueAsync(session.Stopping);
@@ -481,6 +481,9 @@ public static class LibraryService
             }
         }
     }
+
+    /// <summary>The watch loop makes the invoices of due series (the tests run them themselves, at a moment they choose).</summary>
+    internal static bool RunsSeriesInBackground { get; set; } = true;
 
     /// <summary>Series made invoices or failed while the library was watched (the tray tells it).</summary>
     public static event EventHandler<RecurringRunResult>? SeriesRan;

@@ -89,6 +89,9 @@ public sealed class DocumentForm : UserControl
     private readonly Button _cancel = Ui.Button("x-circle", "Stornieren …", "MatButton.Danger");
 
     private BillDocument _document = new();
+
+    /// <summary>An action of the form runs: a second click (on the same or another button) waits for nothing and does nothing – it would start from the state before.</summary>
+    private bool _busy;
     private bool _isLoading;
     private bool _isDirty;
 
@@ -180,8 +183,8 @@ public sealed class DocumentForm : UserControl
         _payments.EmptyText = "Noch keine Zahlung.";
         _payments.MinHeight = 140;
         _payments.SelectionChanged += (_, _) => _removePayment.IsEnabled = _payments.SelectedItem is not null && LibraryService.CanWrite;
-        _addPayment.Click += async (_, _) => await AddPaymentAsync();
-        _removePayment.Click += async (_, _) => await RemovePaymentAsync();
+        _addPayment.Click += async (_, _) => await OnceAsync(AddPaymentAsync);
+        _removePayment.Click += async (_, _) => await OnceAsync(RemovePaymentAsync);
         ActionBar.SetSeparated(_removePayment, true);
         _paymentEntry.Children.Add(FormFields.Section("Zahlung erfassen"));
         _paymentEntry.Children.Add(FormFields.Pair(_fields.Add(nameof(Payment.Date), "Datum", _paymentDate, tab: _paymentsTab), _fields.Add(nameof(Payment.Amount), "Betrag (€)", _paymentAmount, tab: _paymentsTab)));
@@ -201,15 +204,15 @@ public sealed class DocumentForm : UserControl
         _draftBody = _tabs;
 
         _save.IsDefault = true;
-        _save.Click += async (_, _) => await SaveAsync();
-        _issue.Click += async (_, _) => await IssueAsync();
+        _save.Click += async (_, _) => await OnceAsync(SaveAsync);
+        _issue.Click += async (_, _) => await OnceAsync(IssueAsync);
         _openPdf.Click += async (_, _) => await PageActions.RunAsync(_frame.Message, async () => await PageActions.OpenBytesAsync(await DocumentService.PdfAsync(_document), DocumentService.FileNameOf(_document, ".pdf")));
         _savePdf.Click += async (_, _) => await SavePdfAsync(this, _frame.Message, _document);
         _xml.Click += async (_, _) => await SaveXmlAsync();
-        _sent.Click += async (_, _) => await ActAsync(() => DocumentService.MarkSentAsync(_document.Id), "Als versendet vermerkt.");
-        _accept.Click += async (_, _) => await ActAsync(() => DocumentService.SetQuoteStatusAsync(_document.Id, DocumentStatus.Accepted), "Das Angebot ist angenommen.");
-        _decline.Click += async (_, _) => await ActAsync(() => DocumentService.SetQuoteStatusAsync(_document.Id, DocumentStatus.Declined), "Das Angebot ist abgelehnt.");
-        _reopen.Click += async (_, _) => await ActAsync(() => DocumentService.SetQuoteStatusAsync(_document.Id, DocumentStatus.Open), "Das Angebot ist wieder offen.");
+        _sent.Click += async (_, _) => await OnceAsync(() => ActAsync(() => DocumentService.MarkSentAsync(_document.Id), "Als versendet vermerkt."));
+        _accept.Click += async (_, _) => await OnceAsync(() => ActAsync(() => DocumentService.SetQuoteStatusAsync(_document.Id, DocumentStatus.Accepted), "Das Angebot ist angenommen."));
+        _decline.Click += async (_, _) => await OnceAsync(() => ActAsync(() => DocumentService.SetQuoteStatusAsync(_document.Id, DocumentStatus.Declined), "Das Angebot ist abgelehnt."));
+        _reopen.Click += async (_, _) => await OnceAsync(() => ActAsync(() => DocumentService.SetQuoteStatusAsync(_document.Id, DocumentStatus.Open), "Das Angebot ist wieder offen."));
         _toInvoice.Click += async (_, _) =>
         {
             BillDocument? invoice = null;
@@ -228,7 +231,7 @@ public sealed class DocumentForm : UserControl
                 Closed?.Invoke(null);
             }
         };
-        _cancel.Click += async (_, _) => await CancelAsync();
+        _cancel.Click += async (_, _) => await OnceAsync(CancelAsync);
         ActionBar.SetSeparated(_delete, true);
         ActionBar.SetSeparated(_cancel, true);
         _frame.Body = _draftBody;
@@ -263,6 +266,9 @@ public sealed class DocumentForm : UserControl
     internal Button CancelButton => _cancel;
 
     internal InfoBar Message => _frame.Message;
+
+    /// <summary>An action of the form is under way (tests wait for its end).</summary>
+    internal bool IsBusy => _busy;
 
     public void ShowMessage(string message, InfoSeverity severity) => _frame.Message.Show(message, severity);
 
@@ -524,6 +530,24 @@ public sealed class DocumentForm : UserControl
         }
 
         return (date, from, to, valid, ok);
+    }
+
+    private async Task OnceAsync(Func<Task> action)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private async Task<bool> SaveAsync()
