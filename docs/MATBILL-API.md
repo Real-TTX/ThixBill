@@ -120,3 +120,12 @@ These fields are not kept by MatBill: it answers them as written here and ignore
 | `Expense` amounts | kept as sent when `netAmount + taxAmount = grossAmount`, else worked out from the gross (from the net without one) |
 | `Company` | read only; `revision` = the time of MatBill's settings file, `quoteClosingText` = MatBill's closing text of invoices |
 | `DocumentLine.productId` | a product MatBill does not know is dropped from the position (the position stays) |
+
+## MatBill's web UI ("In MatBill öffnen")
+
+The libraries page (action bar) and the library form (beside „Im Browser anmelden“) open MatBill's web UI in the browser:
+`LibraryService.WebUrl(library)` = the server address with a slash (`https://bill.example.com/`, MatBill `Pages/Index.cshtml`, the dashboard).
+The pages of single records in MatBill take MatBill's own row number as a query (`/Invoices/Edit?id=17`, `/Quotes/Edit?id=…`,
+`/Customers/Edit?id=…`, `/Expenses/Edit?id=…`, `/Products/Edit?id=…`, `/Recurring/Edit?id=…`: `@page` without a template,
+`[BindProperty(SupportsGet = true)] long? Id`); this API only gives the GUID (`AppId`), and no page of MatBill takes it – so the detail pages of
+ThixBill have no „In MatBill öffnen“ until MatBill answers the row number (or a page takes the `AppId`).

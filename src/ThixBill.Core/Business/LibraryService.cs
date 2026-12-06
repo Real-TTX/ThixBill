@@ -327,6 +327,22 @@ public static class LibraryService
         }
     }
 
+    /// <summary>
+    /// MatBill's web UI of a MatBill library (its dashboard at the server address, e.g. <c>https://bill.example.com/</c>); null for the other kinds. The
+    /// items' pages of MatBill (<c>/Invoices/Edit?id=…</c> and the like) take MatBill's own row number, which the app API does not give – only the
+    /// library as a whole is opened.
+    /// </summary>
+    public static string? WebUrl(Library library) => library.Kind == LibraryKind.MatBill ? WebUrl(library.ServerUrl) : null;
+
+    /// <summary>MatBill's web UI at an address as typed (the form before saving); null while it is no http(s) address.</summary>
+    public static string? WebUrl(string serverUrl)
+    {
+        var url = serverUrl.Trim().TrimEnd('/');
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is ("http" or "https") && uri.Host.Length > 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0
+            ? url + "/"
+            : null;
+    }
+
     private static string CheckMatBillUrl(string serverUrl)
     {
         AccessPolicy.EnsureLibraryKindAllowed(LibraryKind.MatBill);

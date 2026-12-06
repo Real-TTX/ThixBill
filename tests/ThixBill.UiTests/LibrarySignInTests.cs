@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using Avalonia.Headless.XUnit;
 using ThixBill.Core.Business;
+using ThixBill.Core.Models;
 using ThixBill.Core.Sources;
 
 namespace ThixBill.UiTests;
@@ -48,6 +49,50 @@ public sealed class LibrarySignInTests : IDisposable
         await TestData.UntilAsync(() => !form.CodeCard.IsVisible && form.SignInButton.IsEnabled, "the sign-in is done", () => form.AccountText.Text ?? "");
         Assert.StartsWith("Angemeldet bei MatBill", form.AccountText.Text);
         Assert.Equal("MatBill", form.NameBox.Text);
+        WindowTests.Close(window);
+    }
+
+    [AvaloniaFact]
+    public async Task A_matbill_library_opens_in_matbill_from_the_list_and_the_form()
+    {
+        var folder = Path.Combine(_data.Folder, "Büro");
+        Directory.CreateDirectory(folder);
+        var local = LibraryService.Save(new LibraryInput { Name = "Büro", Kind = LibraryKind.Folder, FolderPath = folder });
+        var matBill = LibraryService.Save(new LibraryInput { Name = "MatBill", Kind = LibraryKind.MatBill, ServerUrl = "https://bill.example.com/", ApiKey = "mbk_test" });
+        var window = await TestData.WindowAsync();
+        window.ShowLibraries();
+        await TestData.SettleAsync();
+        var page = window.LibrariesPage;
+        Assert.True(page.OpenInMatBillButton.IsVisible);
+
+        page.Table.SelectedItem = page.Table.List.Items.Cast<LibrarySummary>().First(summary => summary.Library.Id == local.Id);
+        await TestData.SettleAsync();
+        Assert.False(page.OpenInMatBillButton.IsEnabled);
+        page.Table.SelectedItem = page.Table.List.Items.Cast<LibrarySummary>().First(summary => summary.Library.Id == matBill.Id);
+        await TestData.SettleAsync();
+        Assert.True(page.OpenInMatBillButton.IsEnabled);
+        WindowTests.Click(page.OpenInMatBillButton);
+        Assert.Equal("https://bill.example.com/", Assert.Single(_data.Opened));
+
+        window.ShowLibraryForm(matBill.Id);
+        var form = window.LibraryForm;
+        form.Tabs.SelectedIndex = 1;
+        await TestData.SettleAsync();
+        Assert.True(form.OpenInMatBillButton.IsEffectivelyVisible);
+        Assert.True(form.OpenInMatBillButton.IsEnabled);
+        WindowTests.Click(form.OpenInMatBillButton);
+        Assert.Equal(2, _data.Opened.Count(url => url == "https://bill.example.com/"));
+
+        window.ShowLibraryForm(null);
+        form.KindCards.SelectedKey = "matbill";
+        form.Tabs.SelectedIndex = 1;
+        await TestData.SettleAsync();
+        Assert.False(form.OpenInMatBillButton.IsEnabled);
+        form.ServerUrlBox.Text = "http://192.168.1.20:8080";
+        await TestData.SettleAsync();
+        Assert.True(form.OpenInMatBillButton.IsEnabled);
+        WindowTests.Click(form.OpenInMatBillButton);
+        Assert.Equal("http://192.168.1.20:8080/", _data.Opened[^1]);
         WindowTests.Close(window);
     }
 

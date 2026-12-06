@@ -44,6 +44,31 @@ public sealed class MatBillTests : IDisposable
         Assert.Throws<BusinessException>(() => LibraryService.Save(new LibraryInput { Name = "X", Kind = LibraryKind.MatBill, ServerUrl = Server, ApiKey = "falsch" }));
     }
 
+    [Theory]
+    [InlineData("https://bill.example.com", "https://bill.example.com/")]
+    [InlineData("  https://bill.example.com/  ", "https://bill.example.com/")]
+    [InlineData("http://192.168.1.20:8080", "http://192.168.1.20:8080/")]
+    [InlineData("https://example.com/matbill/", "https://example.com/matbill/")]
+    [InlineData("", null)]
+    [InlineData("bill.example.com", null)]
+    [InlineData("https://", null)]
+    [InlineData("ftp://bill.example.com", null)]
+    [InlineData(@"C:\Rechnungen", null)]
+    [InlineData("https://bill.example.com/?x=1", null)]
+    public void The_web_ui_of_matbill_is_its_address(string typed, string? expected) => Assert.Equal(expected, LibraryService.WebUrl(typed));
+
+    [Fact]
+    public void Only_a_matbill_library_opens_in_matbill()
+    {
+        var matBill = LibraryService.Save(new LibraryInput { Name = "MatBill", Kind = LibraryKind.MatBill, ServerUrl = Server + "/", ApiKey = FakeMatBill.Key });
+        Assert.Equal("https://bill.example.com/", LibraryService.WebUrl(matBill));
+        var folder = Path.Combine(_data.Folder, "Büro");
+        Directory.CreateDirectory(folder);
+        var local = LibraryService.Save(new LibraryInput { Name = "Büro", Kind = LibraryKind.Folder, FolderPath = folder });
+        Assert.Null(LibraryService.WebUrl(local));
+        Assert.Null(LibraryService.WebUrl(local with { ServerUrl = Server }));
+    }
+
     [Fact]
     public async Task This_computer_signs_in_in_the_browser_and_gets_its_own_key()
     {

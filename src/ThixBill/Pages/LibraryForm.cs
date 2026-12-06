@@ -39,6 +39,7 @@ public sealed class LibraryForm : UserControl
     private readonly TextBox _password = new() { PasswordChar = '●' };
     private readonly TextBox _serverUrl = new() { Watermark = "https://bill.example.com" };
     private readonly Button _signIn = Ui.Button("globe", "Im Browser anmelden", "MatButton.Primary");
+    private readonly Button _openInMatBill = Ui.Button("external", "In MatBill öffnen");
     private readonly Border _codeCard = new() { IsVisible = false };
     private readonly TextBlock _code = new() { FontSize = MatTokens.Type.Fs2xl, FontWeight = FontWeight.SemiBold, LetterSpacing = 3 };
     private readonly TextBlock _account = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
@@ -100,10 +101,21 @@ public sealed class LibraryForm : UserControl
         _codeCard.Themed("MatCard");
         _codeCard.Margin = new Thickness(0, 8, 0, 8);
         _signIn.Click += async (_, _) => await SignInAsync();
+        _openInMatBill.Margin = new Thickness(8, 0, 0, 0);
+        _openInMatBill.IsEnabled = false;
+        _openInMatBill.Click += (_, _) =>
+        {
+            if (LibraryService.WebUrl(_serverUrl.Text ?? "") is { } url)
+            {
+                Ui.OpenExternal(url);
+            }
+        };
+        _serverUrl.TextChanged += (_, _) => _openInMatBill.IsEnabled = LibraryService.WebUrl(_serverUrl.Text ?? "") is not null;
         _account.Themed("MatText.Muted");
         _account.Margin = new Thickness(12, 0, 0, 0);
         _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ServerUrl), "Adresse von MatBill", _serverUrl, tab: _connectionTab));
-        _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ApiKey), "Anmeldung", new DockPanel { Children = { Ui.Docked(_signIn, Dock.Left), _account } },
+        _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ApiKey), "Anmeldung",
+            new DockPanel { Children = { Ui.Docked(_signIn, Dock.Left), Ui.Docked(_openInMatBill, Dock.Left), _account } },
             "ThixBill öffnet MatBill im Browser; dort erlaubst du diesen Computer (als Administrator). Er bekommt einen eigenen Schlüssel, der verschlüsselt auf diesem Computer bleibt, nie in der Cloud. " +
             "In MatBill unter Einstellungen › API trennst du ihn wieder.", _connectionTab));
         _matBillPart.Children.Add(_codeCard);
@@ -151,6 +163,8 @@ public sealed class LibraryForm : UserControl
     internal TextBox ServerUrlBox => _serverUrl;
 
     internal Button SignInButton => _signIn;
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     internal Border CodeCard => _codeCard;
 

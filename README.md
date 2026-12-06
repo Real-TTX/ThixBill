@@ -14,7 +14,7 @@ oder dein **MatBill**-Server.
 ## Was ThixBill kann
 
 - **Bibliotheken** an vier Orten: ThixCloud (lokal arbeiten, auch offline, abgeglichen mit allen Geräten deines Kontos), Ordner,
-  Netzwerkfreigabe (SMB, mit eigener Anmeldung) und MatBill (über dessen App-API; jeder Computer meldet sich im Browser an und wird dort freigegeben – kein Schlüssel zum Abtippen). Mehrere Bibliotheken,
+  Netzwerkfreigabe (SMB, mit eigener Anmeldung) und MatBill (über dessen App-API; jeder Computer meldet sich im Browser an und wird dort freigegeben – kein Schlüssel zum Abtippen; „In MatBill öffnen“ in der Liste und im Formular öffnet MatBill im Browser). Mehrere Bibliotheken,
   eine ist geöffnet (Wechsel in der Titelleiste).
 - **Seitenleiste** wie in ThixPhoto: Übersicht, Rechnungen, Angebote, Serien, Ausgaben, Kunden, Artikel – und die **Ablage** als Baum
   der Jahre (2026 › Rechnungen, Angebote, Ausgaben), so wie die Ordner der Bibliothek.

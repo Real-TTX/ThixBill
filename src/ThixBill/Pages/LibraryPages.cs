@@ -23,6 +23,7 @@ public sealed class LibrariesPage : UserControl
     private readonly Button _add = Ui.Button("plus", "Neue Bibliothek");
     private readonly Button _edit = Ui.Button("edit", "Bearbeiten");
     private readonly Button _scan = Ui.Button("refresh", "Neu einlesen");
+    private readonly Button _openInMatBill = Ui.Button("external", "In MatBill öffnen");
     private readonly Button _delete = Ui.Button("trash", "Entfernen", "MatButton.Danger");
 
     public LibrariesPage()
@@ -69,6 +70,13 @@ public sealed class LibrariesPage : UserControl
 
             Refresh();
         };
+        _openInMatBill.Click += (_, _) =>
+        {
+            if (_list.Table.SelectedItem is { } summary && LibraryService.WebUrl(summary.Library) is { } url)
+            {
+                Ui.OpenExternal(url);
+            }
+        };
         _delete.Click += async (_, _) =>
         {
             if (_list.Table.SelectedItem is { } summary && await LibraryForm.ConfirmDeleteAsync(this, summary.Library))
@@ -89,12 +97,14 @@ public sealed class LibrariesPage : UserControl
         ActionBar.SetSeparated(_delete, true);
         _frame.SetToolbar(_list.Toolbar);
         _frame.Body = _list.Table;
-        _frame.SetFooter(new ActionBar { Children = { _open, _add, _edit, _scan, _delete } }, _list.Pager);
+        _frame.SetFooter(new ActionBar { Children = { _open, _add, _edit, _scan, _openInMatBill, _delete } }, _list.Pager);
         Content = _frame;
         Ui.WhileShown(this, Subscribe, Unsubscribe, Refresh);
     }
 
     internal DataTable<LibrarySummary> Table => _list.Table;
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     public void ShowMessage(string message, InfoSeverity severity) => _frame.Message.Show(message, severity);
 
@@ -136,6 +146,7 @@ public sealed class LibrariesPage : UserControl
         _add.IsEnabled = !locked;
         _edit.IsEnabled = chosen is not null;
         _scan.IsEnabled = chosen is { IsCurrent: true } && LibraryService.Status.State is LibraryState.Ready or LibraryState.Offline;
+        _openInMatBill.IsEnabled = chosen is not null && LibraryService.WebUrl(chosen.Library) is not null;
         _delete.IsEnabled = chosen is not null && !locked;
     }
 
