@@ -43,7 +43,9 @@ oder dein **MatBill**-Server.
   anderen erscheinen nach wenigen Sekunden.
 - **ThixCloud** (MatCloud): dieselben Bibliotheken auf allen Geräten (nie Passwörter oder API-Schlüssel); eine Cloud-Bibliothek gleicht
   jede ihrer Dateien ab.
-- **Desktop wie gewohnt**: Infobereich / Menüleiste (Neue Rechnung, Ausgabe erfassen, Bibliothek wechseln), Autostart, eigenes Setup,
+- **Desktop wie gewohnt**: ein normales Programm – Schließen beendet es; mit **Anwendung ins Tray minimieren** (Einstellungen › Allgemein, auch
+  beim Installieren gefragt, aus als Standard) läuft ThixBill nach dem Schließen im Infobereich / in der Menüleiste weiter (Neue Rechnung, Ausgabe
+  erfassen, Bibliothek wechseln) und steht auf dem Mac nur bei offenem Fenster im Dock; Autostart (aus als Standard), eigenes Setup,
   **Updates** (Prüfen und Installieren, auf Wunsch vollautomatisch), hell und dunkel, Richtlinien für Administratoren.
 
 | | |

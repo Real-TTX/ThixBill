@@ -48,6 +48,8 @@ public partial class SettingsPage : UserControl
                 AutostartService.Disable();
             }
         });
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         WatchIntervalBox.ValueChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { WatchIntervalSeconds = Whole(WatchIntervalBox) }));
         NotifySeriesSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { NotifySeries = NotifySeriesSwitch.IsChecked == true }));
@@ -110,6 +112,7 @@ public partial class SettingsPage : UserControl
 
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
+            TraySwitch.IsChecked = settings.MinimizeToTray;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
             WatchIntervalBox.Value = settings.WatchIntervalSeconds;
             NotifySeriesSwitch.IsChecked = settings.NotifySeries;
@@ -118,7 +121,7 @@ public partial class SettingsPage : UserControl
             AutoInstallSwitch.IsChecked = settings.InstallUpdatesAutomatically;
             foreach (var control in new Control[]
                      {
-                         ThemeChoice, WatchIntervalBox, NotifySeriesSwitch, ResetButton,
+                         TraySwitch, ThemeChoice, WatchIntervalBox, NotifySeriesSwitch, ResetButton,
                      })
             {
                 control.IsEnabled = !locked;

@@ -25,8 +25,12 @@
                   <ComboBoxItem Content="Dunkel" />
                 </ComboBox>
               </mat:MatSettingRow>
-              <mat:MatSettingRow Title="Bei der Anmeldung starten" BorderThickness="0" Description="ThixBill startet unsichtbar im Infobereich / in der Menüleiste und hält die Bibliothek auf dem neuesten Stand (Änderungen anderer Computer, fällige Serien).">
+              <mat:MatSettingRow Title="Bei der Anmeldung starten" Description="ThixBill startet bei der Anmeldung – mit „Anwendung ins Tray minimieren“ unsichtbar im Infobereich / in der Menüleiste – und hält die Bibliothek auf dem neuesten Stand (Änderungen anderer Computer, fällige Serien).">
                 <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Bei der Anmeldung starten" />
+              </mat:MatSettingRow>
+              <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
+              <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren" BorderThickness="0">
+                <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
               </mat:MatSettingRow>
             </StackPanel>
           </TabItem>

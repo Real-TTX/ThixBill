@@ -59,7 +59,7 @@ public partial class MainWindow : MatWindow
         TitleBar.CloseRequested += (_, e) =>
         {
             e.Handled = true;
-            Hide();
+            CloseToTrayOrExit();
         };
 
         Sidebar.Version = AppInfo.Version;
@@ -199,6 +199,7 @@ public partial class MainWindow : MatWindow
     /// <summary>Tray, second start, Dock: show the window in front.</summary>
     public void ShowFromTray()
     {
+        TrayBehavior.ApplyDock(windowShown: true);
         Show();
         if (WindowState == WindowState.Minimized)
         {
@@ -509,14 +510,34 @@ public partial class MainWindow : MatWindow
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        // The X (and Alt+F4) only hides: ThixBill keeps running in the tray / menu bar.
+        // The X (and Alt+F4) only hides: ThixBill keeps running in the tray / menu bar – unless "Anwendung ins Tray minimieren" is off: then
+        // it ends.
         if (!IsExiting)
         {
             e.Cancel = true;
-            Hide();
+            CloseToTrayOrExit();
         }
 
         base.OnClosing(e);
+    }
+
+    /// <summary>
+    /// Raised when closing the window should end ThixBill ("Anwendung ins Tray minimieren" is off); App ends it. Tests listen here instead of
+    /// ending the test host.
+    /// </summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>The X, Alt+F4 and Cmd+W: into the tray when "Anwendung ins Tray minimieren" is on (macOS: out of the Dock as well), else ThixBill ends.</summary>
+    public void CloseToTrayOrExit()
+    {
+        if (!TrayBehavior.MinimizeToTray)
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        Hide();
+        TrayBehavior.ApplyDock(windowShown: false);
     }
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)

@@ -12,6 +12,14 @@ public sealed record AppSettings
 {
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the Dock
+    /// only while the window is open) and closing the window only hides it; off, no tray icon, closing the window ends ThixBill and a start
+    /// in the background shows the window. Off by default: ThixBill is an ordinary program – opened to write an invoice or file an expense and
+    /// closed again; whoever wants the tray menu (Neue Rechnung, Ausgabe erfassen) turns it on.
+    /// </summary>
+    public bool MinimizeToTray { get; init; }
+
     /// <summary>The library the window shows (null: the first one).</summary>
     public Guid? CurrentLibraryId { get; init; }
 
