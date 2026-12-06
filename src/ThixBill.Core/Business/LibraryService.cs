@@ -328,11 +328,36 @@ public static class LibraryService
     }
 
     /// <summary>
-    /// MatBill's web UI of a MatBill library (its dashboard at the server address, e.g. <c>https://bill.example.com/</c>); null for the other kinds. The
-    /// items' pages of MatBill (<c>/Invoices/Edit?id=…</c> and the like) take MatBill's own row number, which the app API does not give – only the
-    /// library as a whole is opened.
+    /// MatBill's web UI of a MatBill library (its dashboard at the server address, e.g. <c>https://bill.example.com/</c>); null for the other kinds.
+    /// A single item opens with <see cref="WebUrlOf(Library, IBillRecord)"/>.
     /// </summary>
     public static string? WebUrl(Library library) => library.Kind == LibraryKind.MatBill ? WebUrl(library.ServerUrl) : null;
+
+    /// <summary>The page of an item of the open library in MatBill's web UI (<see cref="WebUrlOf(Library, IBillRecord)"/>); null without an open MatBill library.</summary>
+    public static string? WebUrlOf(IBillRecord record) => Current is { } library ? WebUrlOf(library, record) : null;
+
+    /// <summary>
+    /// The page of an item in MatBill's web UI: <c>&lt;server&gt;/Open/&lt;kind&gt;/&lt;id&gt;</c> (MatBill redirects to the item's edit page after its
+    /// sign-in; docs/MATBILL-API.md). Null for a library that is no MatBill library and for an item MatBill does not know yet (never saved: revision 0) –
+    /// the id of an item of a MatBill library is MatBill's <c>AppId</c>.
+    /// </summary>
+    public static string? WebUrlOf(Library library, IBillRecord record)
+        => WebUrl(library) is { } server && record.Id != Guid.Empty && record.Revision > 0 ? WebUrlOf(server, MatBillKindOf(record), record.Id) : null;
+
+    /// <summary><c>&lt;server&gt;/Open/&lt;kind&gt;/&lt;appId&gt;</c> at MatBill's web UI <paramref name="server"/> (as <see cref="WebUrl(Library)"/> gives it, ending in a slash).</summary>
+    public static string WebUrlOf(string server, string kind, Guid appId) => $"{server.TrimEnd('/')}/Open/{kind}/{appId:D}";
+
+    /// <summary>The kind of <c>/Open/{kind}/{appId}</c> in MatBill: a cancellation is a MatBill invoice, a quote a MatBill quote.</summary>
+    public static string MatBillKindOf(IBillRecord record) => record switch
+    {
+        BillDocument { Type: DocumentType.Quote } => "quote",
+        BillDocument => "invoice",
+        Customer => "customer",
+        Product => "product",
+        Expense => "expense",
+        RecurringInvoice => "recurring",
+        _ => throw new ArgumentOutOfRangeException(nameof(record), record.GetType().Name, "MatBill has no page for this kind of record."),
+    };
 
     /// <summary>MatBill's web UI at an address as typed (the form before saving); null while it is no http(s) address.</summary>
     public static string? WebUrl(string serverUrl)

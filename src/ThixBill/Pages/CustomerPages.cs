@@ -154,10 +154,12 @@ public sealed class CustomerForm : UserControl
     private readonly Button _save = Ui.Button("save", "Speichern", "MatButton.Primary");
     private readonly Button _back = Ui.Button("back", "Zurück");
     private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
+    private readonly Button _openInMatBill;
     private Customer _customer = new();
 
     public CustomerForm()
     {
+        _openInMatBill = OpenInMatBill.Create(() => _customer);
         foreach (var (box, name) in new (Control, string)[] { (_name, "Name"), (_number, "Kundennummer"), (_contact, "Ansprechpartner"), (_email, "E-Mail"), (_phone, "Telefon"),
                      (_street, "Straße"), (_postalCode, "PLZ"), (_city, "Ort"), (_country, "Land"), (_term, "Zahlungsziel"), (_vatId, "USt-IdNr."), (_buyerReference, "Leitweg-ID"), (_note, "Notiz"), (_archived, "Archiviert") })
         {
@@ -223,7 +225,7 @@ public sealed class CustomerForm : UserControl
             }
         };
         _frame.Body = _tabs;
-        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete));
+        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete, _openInMatBill));
         Content = _frame;
     }
 
@@ -236,6 +238,8 @@ public sealed class CustomerForm : UserControl
     internal Button SaveButton => _save;
 
     internal TabControl Tabs => _tabs;
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     internal static Task<bool> ConfirmDeleteAsync(Control owner, Customer customer) => ConfirmDialog.AskAsync(Ui.WindowOf(owner), $"„{customer.Name}“ löschen?",
         "Der Kunde kommt in den Papierkorb der Bibliothek. Ausgestellte Dokumente behalten ihre Anschrift.", "Löschen", isDestructive: true);
@@ -267,6 +271,7 @@ public sealed class CustomerForm : UserControl
         _documents.SetItems(isNew ? [] : CustomerService.DocumentsOf(_customer.Id), document => document.Id, selectFirst: false);
         _documentsTab.IsVisible = !isNew;
         _delete.IsVisible = !isNew;
+        OpenInMatBill.Update(_openInMatBill, _customer);
         _save.IsEnabled = _delete.IsEnabled = LibraryService.CanWrite;
         _tabs.SelectedIndex = 0;
     }
@@ -424,10 +429,12 @@ public sealed class ProductForm : UserControl
     private readonly Button _save = Ui.Button("save", "Speichern", "MatButton.Primary");
     private readonly Button _back = Ui.Button("back", "Zurück");
     private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
+    private readonly Button _openInMatBill;
     private Product _product = new();
 
     public ProductForm()
     {
+        _openInMatBill = OpenInMatBill.Create(() => _product);
         foreach (var (box, name) in new (Control, string)[] { (_name, "Name"), (_number, "Artikelnummer"), (_description, "Beschreibung"), (_unit, "Einheit"), (_price, "Preis"), (_taxRate, "Steuersatz"), (_active, "Aktiv") })
         {
             AutomationProperties.SetName(box, name);
@@ -458,11 +465,13 @@ public sealed class ProductForm : UserControl
             }
         };
         _frame.Body = PageFrame.FormBody(body);
-        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete));
+        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete, _openInMatBill));
         Content = _frame;
     }
 
     public Action<Product?>? Closed { get; set; }
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     internal TextBox NameBox => _name;
 
@@ -491,6 +500,7 @@ public sealed class ProductForm : UserControl
         _taxField.IsVisible = !company.SmallBusiness;
         _active.IsChecked = _product.IsActive;
         _delete.IsVisible = !isNew;
+        OpenInMatBill.Update(_openInMatBill, _product);
         _save.IsEnabled = _delete.IsEnabled = LibraryService.CanWrite;
     }
 

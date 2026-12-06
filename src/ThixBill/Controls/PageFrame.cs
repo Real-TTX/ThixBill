@@ -95,10 +95,11 @@ internal sealed class PageFrame : DockPanel
         _footer.IsVisible = true;
     }
 
-    /// <summary>The buttons of a form in one row: Speichern, Zurück, and with a gap Löschen (hidden for a new entry).</summary>
-    public static ActionBar FormActions(Button save, Button back, Button? delete = null)
+    /// <summary>The buttons of a form in one row: Speichern, Zurück, the <paramref name="more"/> (e.g. „In MatBill öffnen“), and with a gap Löschen (hidden for a new entry).</summary>
+    public static ActionBar FormActions(Button save, Button back, Button? delete = null, params Button[] more)
     {
         var bar = new ActionBar { Children = { save, back } };
+        bar.Children.AddRange(more);
         if (delete is not null)
         {
             ActionBar.SetSeparated(delete, true);

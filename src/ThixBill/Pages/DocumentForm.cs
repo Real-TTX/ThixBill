@@ -88,6 +88,8 @@ public sealed class DocumentForm : UserControl
     private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
     private readonly Button _cancel = Ui.Button("x-circle", "Stornieren …", "MatButton.Danger");
 
+    private readonly Button _openInMatBill;
+
     private BillDocument _document = new();
 
     /// <summary>An action of the form runs: a second click (on the same or another button) waits for nothing and does nothing – it would start from the state before.</summary>
@@ -97,6 +99,7 @@ public sealed class DocumentForm : UserControl
 
     public DocumentForm()
     {
+        _openInMatBill = OpenInMatBill.Create(() => _document);
         foreach (var (box, name) in new (Control, string)[]
         {
             (_recipientName, "Empfänger"), (_recipientContact, "Ansprechpartner"), (_recipientStreet, "Straße"), (_recipientPostalCode, "PLZ"), (_recipientCity, "Ort"),
@@ -237,7 +240,7 @@ public sealed class DocumentForm : UserControl
         _frame.Body = _draftBody;
 
         // one row for every state: what does not fit the document shows not (UpdateActions)
-        _frame.SetFooter(new ActionBar { Children = { _save, _issue, _openPdf, _savePdf, _xml, _sent, _accept, _decline, _reopen, _toInvoice, _duplicate, _back, _delete, _cancel } });
+        _frame.SetFooter(new ActionBar { Children = { _save, _issue, _openPdf, _savePdf, _xml, _sent, _accept, _decline, _reopen, _toInvoice, _duplicate, _back, _openInMatBill, _delete, _cancel } });
         _issuedView = new DockPanel { Children = { Ui.Docked(_issuedNote, Dock.Top), _issuedPaper } };
         Content = _frame;
     }
@@ -264,6 +267,8 @@ public sealed class DocumentForm : UserControl
     internal TextBox PaymentAmountBox => _paymentAmount;
 
     internal Button CancelButton => _cancel;
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     internal InfoBar Message => _frame.Message;
 
@@ -438,6 +443,7 @@ public sealed class DocumentForm : UserControl
         _toInvoice.IsVisible = quote && !draft && document.Status is DocumentStatus.Open or DocumentStatus.Accepted;
         _duplicate.IsVisible = document.Revision > 0;
         _cancel.IsVisible = invoice && document.Status is DocumentStatus.Open or DocumentStatus.Paid;
+        OpenInMatBill.Update(_openInMatBill, document);
         foreach (var button in new[] { _sent, _accept, _decline, _reopen, _toInvoice, _duplicate, _cancel })
         {
             button.IsEnabled = writable;

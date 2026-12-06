@@ -26,6 +26,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- MatBill's app API in memory, shared with ThixBill.Tests: the item pages of a MatBill library („In MatBill öffnen“). -->
+    <Compile Include="..\ThixBill.Tests\FakeMatBill.cs" Link="FakeMatBill.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\ThixBill\ThixBill.csproj" />
     <ProjectReference Include="..\..\src\ThixBill.Core\ThixBill.Core.csproj" />
   </ItemGroup>

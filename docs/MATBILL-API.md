@@ -125,7 +125,18 @@ These fields are not kept by MatBill: it answers them as written here and ignore
 
 The libraries page (action bar) and the library form (beside „Im Browser anmelden“) open MatBill's web UI in the browser:
 `LibraryService.WebUrl(library)` = the server address with a slash (`https://bill.example.com/`, MatBill `Pages/Index.cshtml`, the dashboard).
-The pages of single records in MatBill take MatBill's own row number as a query (`/Invoices/Edit?id=17`, `/Quotes/Edit?id=…`,
-`/Customers/Edit?id=…`, `/Expenses/Edit?id=…`, `/Products/Edit?id=…`, `/Recurring/Edit?id=…`: `@page` without a template,
-`[BindProperty(SupportsGet = true)] long? Id`); this API only gives the GUID (`AppId`), and no page of MatBill takes it – so the detail pages of
-ThixBill have no „In MatBill öffnen“ until MatBill answers the row number (or a page takes the `AppId`).
+
+The detail pages of invoices, cancellation invoices, quotes, customers, products, expenses and series have „In MatBill öffnen“ too (icon
+`external`, after „Zurück“; `Controls/OpenInMatBill`): it opens the item's page in MatBill. MatBill's record pages take its own row number
+(`/Invoices/Edit?id=17`), which this API does not give; MatBill's page `GET /Open/{kind}/{appId}` takes the GUID (`AppId` = the item's `id`
+here) and redirects to the edit page after MatBill's normal sign-in (MatBill `docs/APP-API.md`, "Opening a record in the web interface").
+`LibraryService.WebUrlOf(item)` (the open library) / `WebUrlOf(library, item)` = `<server>/Open/<kind>/<id>`, `MatBillKindOf`:
+
+| ThixBill | `kind` |
+|---|---|
+| `BillDocument` of type `Invoice` or `Cancellation` | `invoice` |
+| `BillDocument` of type `Quote` | `quote` |
+| `Customer` · `Product` · `Expense` · `RecurringInvoice` | `customer` · `product` · `expense` · `recurring` |
+
+The button shows only in a MatBill library and for an item MatBill knows (saved: `revision` > 0, an `id`); a new item has none. An item
+MatBill no longer has (deleted there meanwhile) opens MatBill's not-found page.

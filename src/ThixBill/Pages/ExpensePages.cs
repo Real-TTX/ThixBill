@@ -229,10 +229,12 @@ public sealed class ExpenseForm : UserControl
     private readonly Button _save = Ui.Button("save", "Speichern", "MatButton.Primary");
     private readonly Button _back = Ui.Button("back", "Zurück");
     private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
+    private readonly Button _openInMatBill;
     private Expense _expense = new();
 
     public ExpenseForm()
     {
+        _openInMatBill = OpenInMatBill.Create(() => _expense);
         foreach (var (box, name) in new (Control, string)[] { (_supplier, "Lieferant"), (_description, "Beschreibung"), (_date, "Datum"), (_receiptNumber, "Belegnummer"), (_category, "Kategorie"),
                      (_gross, "Bruttobetrag"), (_taxRate, "Steuersatz"), (_paid, "Bezahlt"), (_paidDate, "Bezahlt am"), (_method, "Zahlungsart"), (_reviewed, "Geprüft"), (_note, "Notiz") })
         {
@@ -281,11 +283,13 @@ public sealed class ExpenseForm : UserControl
         AddHandler(DragDrop.DragOverEvent, (_, e) => e.DragEffects = e.DataTransfer.Contains(DataFormat.File) && _expense.Revision > 0 ? DragDropEffects.Copy : DragDropEffects.None);
         AddHandler(DragDrop.DropEvent, async (_, e) => await AddFilesAsync(e.DataTransfer.TryGetFiles()?.Select(item => item.TryGetLocalPath()).OfType<string>().ToList() ?? []));
         _frame.Body = _tabs;
-        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete));
+        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete, _openInMatBill));
         Content = _frame;
     }
 
     public Action<Expense?>? Closed { get; set; }
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     internal TextBox SupplierBox => _supplier;
 
@@ -329,6 +333,7 @@ public sealed class ExpenseForm : UserControl
         ShowFiles();
         _filesTab.Header = _expense.Receipts.Count > 0 ? $"Dateien ({_expense.Receipts.Count})" : "Dateien";
         _delete.IsVisible = !isNew;
+        OpenInMatBill.Update(_openInMatBill, _expense);
         _save.IsEnabled = _delete.IsEnabled = _addFile.IsEnabled = LibraryService.CanWrite;
         _tabs.SelectedIndex = 0;
         ShowAmounts();

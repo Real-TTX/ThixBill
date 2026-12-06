@@ -155,10 +155,12 @@ public sealed class RecurringForm : UserControl
     private readonly Button _save = Ui.Button("save", "Speichern", "MatButton.Primary");
     private readonly Button _back = Ui.Button("back", "Zurück");
     private readonly Button _delete = Ui.Button("trash", "Löschen", "MatButton.Danger");
+    private readonly Button _openInMatBill;
     private RecurringInvoice _series = new();
 
     public RecurringForm()
     {
+        _openInMatBill = OpenInMatBill.Create(() => _series);
         foreach (var (box, name) in new (Control, string)[] { (_name, "Name"), (_interval, "Rhythmus"), (_start, "Erster Termin"), (_end, "Letzter Termin"), (_state, "Zustand"),
                      (_issue, "Sofort ausstellen"), (_period, "Leistungszeitraum nennen"), (_term, "Zahlungsziel"), (_title, "Titel"), (_intro, "Einleitung"), (_terms, "Zahlungsbedingungen"), (_closing, "Schlusstext") })
         {
@@ -228,11 +230,13 @@ public sealed class RecurringForm : UserControl
             }
         };
         _frame.Body = _tabs;
-        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete));
+        _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete, _openInMatBill));
         Content = _frame;
     }
 
     public Action<RecurringInvoice?>? Closed { get; set; }
+
+    internal Button OpenInMatBillButton => _openInMatBill;
 
     internal TextBox NameBox => _name;
 
@@ -274,6 +278,7 @@ public sealed class RecurringForm : UserControl
         _invoices.SetItems(isNew ? [] : RecurringService.InvoicesOf(_series.Id), document => document.Id, selectFirst: false);
         _invoicesTab.IsVisible = !isNew;
         _delete.IsVisible = !isNew;
+        OpenInMatBill.Update(_openInMatBill, _series);
         _save.IsEnabled = _delete.IsEnabled = LibraryService.CanWrite;
         if (_series.LastError.Length > 0)
         {

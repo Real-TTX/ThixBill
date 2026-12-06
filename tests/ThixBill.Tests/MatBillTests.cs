@@ -70,6 +70,50 @@ public sealed class MatBillTests : IDisposable
     }
 
     [Fact]
+    public async Task Every_item_of_a_matbill_library_opens_its_page_in_matbill()
+    {
+        var library = await OpenAsync();
+        var customer = await CustomerService.SaveAsync(new Customer { Name = "Beispiel GmbH", City = "Musterstadt" });
+        var product = await ProductService.SaveAsync(new Product { Name = "Beratung", UnitPrice = 90m });
+        var invoice = await DocumentService.IssueAsync((await TestData.DraftAsync(customer, 100m)).Id);
+        var cancellation = await DocumentService.CancelAsync(invoice.Id, "Test");
+        var quote = await DocumentService.SaveDraftAsync(DocumentService.New(DocumentType.Quote, customer.Id) with { Lines = [new DocumentLine { Name = "Angebot", UnitPrice = 10m }] });
+        var series = await RecurringService.SaveAsync(RecurringService.New(customer.Id) with
+        {
+            Name = "Wartung",
+            StartDate = new DateOnly(2027, 1, 1),
+            Lines = [new DocumentLine { Name = "Wartung", UnitPrice = 10m }],
+        });
+        var (net, tax, gross) = ExpenseService.Amounts(null, 11.90m, 19m);
+        var expense = await ExpenseService.SaveAsync(ExpenseService.New() with { Supplier = "Laden", GrossAmount = gross, NetAmount = net, TaxAmount = tax });
+
+        foreach (var (record, kind) in new (IBillRecord, string)[]
+        {
+            (invoice, "invoice"), (cancellation, "invoice"), (quote, "quote"), (customer, "customer"), (expense, "expense"), (product, "product"), (series, "recurring"),
+        })
+        {
+            Assert.Equal($"https://bill.example.com/Open/{kind}/{record.Id:D}", LibraryService.WebUrlOf(library, record));
+            Assert.Equal(LibraryService.WebUrlOf(library, record), LibraryService.WebUrlOf(record));
+        }
+
+        // MatBill does not know an item that was never saved; a library behind a path keeps it
+        Assert.Null(LibraryService.WebUrlOf(DocumentService.New(DocumentType.Invoice, customer.Id)));
+        Assert.Null(LibraryService.WebUrlOf(new Customer { Name = "Neu" }));
+        Assert.Null(LibraryService.WebUrlOf(customer with { Id = Guid.Empty }));
+        var behindPath = library with { ServerUrl = "https://example.com/matbill/" };
+        Assert.Equal($"https://example.com/matbill/Open/customer/{customer.Id:D}", LibraryService.WebUrlOf(behindPath, customer));
+        Assert.Equal($"https://example.com/matbill/Open/quote/{quote.Id:D}", LibraryService.WebUrlOf("https://example.com/matbill/", "quote", quote.Id));
+
+        // no item of another kind of library opens in MatBill, nor without an open library
+        var folder = Path.Combine(_data.Folder, "Büro");
+        Directory.CreateDirectory(folder);
+        var local = LibraryService.Save(new LibraryInput { Name = "Büro", Kind = LibraryKind.Folder, FolderPath = folder });
+        Assert.Null(LibraryService.WebUrlOf(local with { ServerUrl = Server }, customer));
+        LibraryService.Close();
+        Assert.Null(LibraryService.WebUrlOf(customer));
+    }
+
+    [Fact]
     public async Task This_computer_signs_in_in_the_browser_and_gets_its_own_key()
     {
         var start = await LibraryService.StartMatBillSignInAsync(Server + "/");
