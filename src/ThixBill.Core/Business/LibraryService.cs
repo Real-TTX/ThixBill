@@ -426,7 +426,10 @@ public static class LibraryService
         }
 
         Changed?.Invoke(null, EventArgs.Empty);
-        _ = Task.Run(() => WatchAsync(session), CancellationToken.None);
+        if (WatchesInBackground)
+        {
+            _ = Task.Run(() => WatchAsync(session), CancellationToken.None);
+        }
         return true;
     }
 
@@ -589,6 +592,12 @@ public static class LibraryService
 
     /// <summary>The watch loop makes the invoices of due series (the tests run them themselves, at a moment they choose).</summary>
     internal static bool RunsSeriesInBackground { get; set; } = true;
+
+    /// <summary>
+    /// An open library is watched (first scan, journals of other computers, full scans). The core tests scan themselves: a first scan of the loop that
+    /// starts late on a slow machine would otherwise take the files a test is about to scan for.
+    /// </summary>
+    internal static bool WatchesInBackground { get; set; } = true;
 
     /// <summary>Series made invoices or failed while the library was watched (the tray tells it).</summary>
     public static event EventHandler<RecurringRunResult>? SeriesRan;

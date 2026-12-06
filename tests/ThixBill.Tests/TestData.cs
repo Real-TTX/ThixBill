@@ -29,6 +29,7 @@ internal sealed class TestData : IDisposable
         FileSystemActions.ForTests = (action, path) => Actions.Add((action, path));
         CloudSyncService.ResetForTests();
         LibraryService.RunsSeriesInBackground = false;
+        LibraryService.WatchesInBackground = false;
         CloudSyncService.RunsInBackground = false;
         AppClock.Pin(null);
         UseComputer("anna-pc");
