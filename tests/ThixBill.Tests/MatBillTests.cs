@@ -14,9 +14,14 @@ public sealed class MatBillTests : IDisposable
     public MatBillTests()
     {
         MatBillClient.HandlerForTests = () => _server;
+        LibraryService.SignInPollInterval = TimeSpan.FromMilliseconds(10);
     }
 
-    public void Dispose() => _data.Dispose();
+    public void Dispose()
+    {
+        LibraryService.SignInPollInterval = null;
+        _data.Dispose();
+    }
 
     private async Task<Library> OpenAsync()
     {
@@ -37,6 +42,49 @@ public sealed class MatBillTests : IDisposable
         var forbidden = await Assert.ThrowsAsync<BusinessException>(() => LibraryService.CheckMatBillAsync(Server, FakeMatBill.Key));
         Assert.Contains("Darf wie ein Programm", forbidden.Message);
         Assert.Throws<BusinessException>(() => LibraryService.Save(new LibraryInput { Name = "X", Kind = LibraryKind.MatBill, ServerUrl = Server, ApiKey = "falsch" }));
+    }
+
+    [Fact]
+    public async Task This_computer_signs_in_in_the_browser_and_gets_its_own_key()
+    {
+        var start = await LibraryService.StartMatBillSignInAsync(Server + "/");
+        Assert.Equal("WXYZ-1234", start.UserCode);
+        Assert.Equal("thixbill", _server.LastSignIn!["client"]!.GetValue<string>());
+        Assert.False(string.IsNullOrWhiteSpace(_server.LastSignIn!["deviceName"]!.GetValue<string>()));
+
+        var waiting = LibraryService.WaitForMatBillSignInAsync(Server, start);
+        await Task.Delay(100);
+        Assert.False(waiting.IsCompleted);
+        _server.Approve();
+        var token = await waiting.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(FakeMatBill.Key, token.Token);
+        Assert.Equal("Anna Admin", token.AccountName);
+
+        // the key works as the library's, and the code is used up
+        var library = LibraryService.Save(new LibraryInput { Name = "MatBill", Kind = LibraryKind.MatBill, ServerUrl = Server, ApiKey = token.Token });
+        Assert.True(library.HasSecret);
+        await Assert.ThrowsAsync<BusinessException>(() => LibraryService.WaitForMatBillSignInAsync(Server, start));
+    }
+
+    [Fact]
+    public async Task A_denied_sign_in_and_an_old_matbill_are_told_in_german()
+    {
+        var start = await LibraryService.StartMatBillSignInAsync(Server);
+        _server.Deny();
+        var denied = await Assert.ThrowsAsync<BusinessException>(() => LibraryService.WaitForMatBillSignInAsync(Server, start));
+        Assert.Contains("abgelehnt", denied.Message);
+
+        var cancelled = new CancellationTokenSource(50);
+        var again = await LibraryService.StartMatBillSignInAsync(Server);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => LibraryService.WaitForMatBillSignInAsync(Server, again, cancelled.Token));
+
+        _server.SupportsSignIn = false;
+        var old = await Assert.ThrowsAsync<BusinessException>(() => LibraryService.StartMatBillSignInAsync(Server));
+        Assert.Contains("Update", old.Message);
+        Assert.Equal(nameof(LibraryInput.ServerUrl), old.Field);
+
+        var withoutKey = Assert.Throws<BusinessException>(() => LibraryService.Save(new LibraryInput { Name = "X", Kind = LibraryKind.MatBill, ServerUrl = Server }));
+        Assert.Contains("Im Browser anmelden", withoutKey.Message);
     }
 
     [Fact]

@@ -41,6 +41,12 @@ public sealed record MatBillChanges
 /// <summary>The cancellation of an invoice as MatBill answers it.</summary>
 public sealed record MatBillCancelResult(BillDocument Cancelled, BillDocument Cancellation);
 
+/// <summary>The start of the sign-in of this computer in the browser (<c>POST device/start</c>): the code the person confirms and where.</summary>
+public sealed record MatBillDeviceStart(string DeviceCode, string UserCode, string VerificationUrl, int Interval, int ExpiresIn);
+
+/// <summary>What <c>POST device/poll</c> gives once the person allowed this computer: its own key (<c>mbk_…</c>) and who allowed it.</summary>
+public sealed record MatBillDeviceToken(string Token, string? AccountName);
+
 /// <summary>An error of MatBill's API (<c>{ "error": "…", "message": "…", "current": … }</c>).</summary>
 internal sealed record MatBillError(string Error, string Message, JsonElement? Current);
 
@@ -77,6 +83,57 @@ internal sealed class MatBillClient : IDisposable
     }
 
     public Task<MatBillInfo> InfoAsync(CancellationToken cancellationToken) => SendAsync<MatBillInfo>(HttpMethod.Get, "info", null, cancellationToken);
+
+    /// <summary>The name of this app in MatBill's list of API clients.</summary>
+    public const string ClientId = "thixbill";
+
+    /// <summary>Starts the sign-in of this computer: MatBill answers a code that the person confirms in the browser.</summary>
+    public async Task<MatBillDeviceStart> StartDeviceSignInAsync(string deviceName, CancellationToken cancellationToken)
+    {
+        using var response = await PostDeviceAsync("device/start", new { client = ClientId, deviceName }, cancellationToken);
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed or HttpStatusCode.Unauthorized)
+        {
+            // a MatBill from before the sign-in in the browser
+            throw new StorageException(StorageErrorKind.Unknown, "Dieser MatBill kennt die Anmeldung im Browser noch nicht – er braucht ein Update.");
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new StorageException(StorageErrorKind.Unknown, await RefusalAsync(response, cancellationToken) ?? $"MatBill hat die Anmeldung abgelehnt ({(int)response.StatusCode}).");
+        }
+
+        var start = await ReadAsync<MatBillDeviceStart>(response, cancellationToken);
+        return string.IsNullOrEmpty(start.DeviceCode) || string.IsNullOrEmpty(start.VerificationUrl)
+            ? throw new StorageException(StorageErrorKind.Unknown, "MatBill hat etwas geantwortet, das ThixBill nicht lesen kann (ist es wirklich MatBill?).")
+            : start;
+    }
+
+    /// <summary>The key of this computer once the person allowed it in the browser; null while it waits (428).</summary>
+    public async Task<MatBillDeviceToken?> PollDeviceSignInAsync(string deviceCode, CancellationToken cancellationToken)
+    {
+        using var response = await PostDeviceAsync("device/poll", new { deviceCode }, cancellationToken);
+        if (response.StatusCode is HttpStatusCode.PreconditionRequired or HttpStatusCode.Accepted)
+        {
+            return null;
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await ReadErrorAsync(response, cancellationToken);
+            throw new StorageException(StorageErrorKind.Authentication, error?.Error switch
+            {
+                "access_denied" => "Die Anmeldung wurde in MatBill abgelehnt.",
+                "expired_token" => "Die Anmeldung ist abgelaufen oder schon erledigt. Bitte noch einmal.",
+                _ when !string.IsNullOrWhiteSpace(error?.Message) => $"MatBill: {error.Message}",
+                _ => "Die Anmeldung wurde abgelehnt oder ist abgelaufen. Bitte noch einmal.",
+            });
+        }
+
+        var token = await ReadAsync<MatBillDeviceToken>(response, cancellationToken);
+        return token.Token?.StartsWith("mbk_", StringComparison.Ordinal) == true
+            ? token
+            : throw new StorageException(StorageErrorKind.Unknown, "MatBill hat keinen gültigen Schlüssel geschickt.");
+    }
 
     public Task<Company> CompanyAsync(CancellationToken cancellationToken) => SendAsync<Company>(HttpMethod.Get, "company", null, cancellationToken);
 
@@ -182,6 +239,30 @@ internal sealed class MatBillClient : IDisposable
             };
         }
     }
+
+    private async Task<HttpResponseMessage> PostDeviceAsync(string path, object body, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(body, body.GetType(), LibraryFiles.Options), Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Authorization = null;
+        try
+        {
+            return await _http.SendAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new StorageException(StorageErrorKind.Unreachable, $"MatBill ist nicht erreichbar ({ex.Message}).", ex);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new StorageException(StorageErrorKind.Unreachable, "MatBill antwortet nicht.", ex);
+        }
+    }
+
+    private static async Task<string?> RefusalAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+        => await ReadErrorAsync(response, cancellationToken) is { Message.Length: > 0 } error ? $"MatBill: {error.Message}" : null;
 
     private static async Task<MatBillError?> ReadErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {

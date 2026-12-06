@@ -7,8 +7,19 @@ record from MatBill and one from a folder library are the same thing for ThixBil
 
 ## Access
 
-*MatBill › Einstellungen › API*: a client with the right **„Darf wie ein Programm alles lesen und ändern (ThixBill)“** (`CanUseApp`). Its key
-(`mbk_…`, shown once) goes into ThixBill's library form, which keeps it protected on that computer (DPAPI / Keychain), never in the cloud.
+Each computer **signs in in the browser** – nobody copies a key (like ThixPhoto and ThixPaper):
+
+1. ThixBill's library form (MatBill, „Im Browser anmelden“) calls `POST /api/app/v1/device/start` without a key:
+   `{ "client": "thixbill", "deviceName": "ANNA-PC" }` → `{ "deviceCode", "userCode": "WXYZ-1234", "verificationUrl", "interval", "expiresIn" }`.
+   A MatBill from before the sign-in answers 401/404 – ThixBill says it needs an update.
+2. ThixBill shows the `userCode` and opens `verificationUrl` (MatBill `/Admin/Api/Link?code=…`); an **administrator** of MatBill, signed in as
+   always, compares the code and allows (or denies) this computer.
+3. Meanwhile ThixBill polls `POST /api/app/v1/device/poll` `{ "deviceCode" }` every `interval` seconds: `428 authorization_pending` while waiting,
+   `200 { "token": "mbk_…", "accountName" }` once, `400 access_denied` / `400 expired_token` when denied, expired or fetched already.
+
+The key is a normal API client of MatBill (*Einstellungen › API*, named „ThixBill · ANNA-PC“) with only the right **„Darf wie ein Programm alles
+lesen und ändern (ThixBill)“** (`CanUseApp`); signing in the same computer again replaces its old key, revoking it there disconnects the computer.
+ThixBill keeps the key protected on that computer (DPAPI / Keychain), never in the cloud; a library made with a hand-copied key keeps working.
 Every call: `Authorization: Bearer mbk_…`. A key without the right answers `403 app_not_allowed`. Errors are JSON as in `/api/v1`:
 `{ "error": "<code>", "message": "<sentence>" }`. The rate limit of `/api/v1` applies (120 calls a minute per address).
 

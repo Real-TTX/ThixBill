@@ -8,6 +8,7 @@ using ThixBill.Core.Business;
 using ThixBill.Core.Files;
 using ThixBill.Core.Infrastructure;
 using ThixBill.Core.Models;
+using ThixBill.Core.Sources;
 
 namespace ThixBill;
 
@@ -69,6 +70,18 @@ internal static class SelfTest
             var back = JsonSerializer.Deserialize<SyncChangeSet>(json, CloudContract.Json);
             Ensure(back is { Latest: 3 } && back.Items[0].Key == item.Key, "change set not read back");
             Ensure(CloudApps.Find(CloudApps.Bill)?.Name == "ThixBill", "app id missing in the contract");
+            return Task.FromResult("");
+        });
+
+        await Check("MatBill app API (JSON, sign-in in the browser)", () =>
+        {
+            var start = JsonSerializer.Deserialize<MatBillDeviceStart>(
+                """{"deviceCode":"d","userCode":"WXYZ-1234","verificationUrl":"https://bill.example.com/Admin/Api/Link?code=WXYZ-1234","interval":5,"expiresIn":600}""", LibraryFiles.Options);
+            Ensure(start is { UserCode: "WXYZ-1234", Interval: 5, ExpiresIn: 600 } && start.VerificationUrl.EndsWith("WXYZ-1234", StringComparison.Ordinal), "device start not read");
+            var token = JsonSerializer.Deserialize<MatBillDeviceToken>("""{"token":"mbk_x","accountName":"Anna"}""", LibraryFiles.Options);
+            Ensure(token is { Token: "mbk_x", AccountName: "Anna" }, "device token not read");
+            var info = JsonSerializer.Deserialize<MatBillInfo>("""{"server":"MatBill","version":"1.0","client":"ThixBill","smallBusiness":true}""", LibraryFiles.Options);
+            Ensure(info is { Client: "ThixBill", SmallBusiness: true }, "info not read");
             return Task.FromResult("");
         });
 

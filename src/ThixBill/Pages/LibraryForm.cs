@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
 using MatDesktop;
 using ThixBill.Controls;
@@ -12,7 +13,7 @@ namespace ThixBill.Pages;
 
 /// <summary>
 /// Creates or edits a library in tabs: Allgemein (name and kind) and Verbindung (the folder, the share with its account, the folder of a cloud library, or
-/// MatBill with its API key and "Verbindung prüfen"). Only the fields of the chosen kind show.
+/// MatBill with the sign-in of this computer in the browser – no key copied by hand). Only the fields of the chosen kind show.
 /// </summary>
 public sealed class LibraryForm : UserControl
 {
@@ -37,18 +38,21 @@ public sealed class LibraryForm : UserControl
     private readonly TextBox _userName = new();
     private readonly TextBox _password = new() { PasswordChar = '●' };
     private readonly TextBox _serverUrl = new() { Watermark = "https://bill.example.com" };
-    private readonly TextBox _apiKey = new() { PasswordChar = '●', Watermark = "mbk_…" };
-    private readonly Button _check = Ui.Button("plug", "Verbindung prüfen");
-    private readonly TextBlock _account = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Button _signIn = Ui.Button("globe", "Im Browser anmelden", "MatButton.Primary");
+    private readonly Border _codeCard = new() { IsVisible = false };
+    private readonly TextBlock _code = new() { FontSize = MatTokens.Type.Fs2xl, FontWeight = FontWeight.SemiBold, LetterSpacing = 3 };
+    private readonly TextBlock _account = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _save = Ui.Button("save", "Speichern", "MatButton.Primary");
     private readonly Button _back = Ui.Button("back", "Zurück");
     private readonly Button _delete = Ui.Button("trash", "Entfernen", "MatButton.Danger");
     private string _accountName = "";
+    private string? _token;
     private Guid? _id;
+    private CancellationTokenSource? _signingIn;
 
     public LibraryForm()
     {
-        foreach (var (box, name) in new (Control, string)[] { (_name, "Name"), (_folder, "Ordner"), (_share, "Freigabe"), (_userName, "Benutzername"), (_password, "Passwort"), (_serverUrl, "Adresse"), (_apiKey, "API-Schlüssel") })
+        foreach (var (box, name) in new (Control, string)[] { (_name, "Name"), (_folder, "Ordner"), (_share, "Freigabe"), (_userName, "Benutzername"), (_password, "Passwort"), (_serverUrl, "Adresse"), (_code, "Code für die Anmeldung") })
         {
             AutomationProperties.SetName(box, name);
         }
@@ -86,13 +90,23 @@ public sealed class LibraryForm : UserControl
         _sharePart.Children.Add(FormFields.Pair(
             _fields.Add(nameof(LibraryInput.UserName), "Benutzername", _userName, "Leer: die Anmeldung von Windows bzw. macOS.", _connectionTab),
             _fields.Add(nameof(LibraryInput.Password), "Passwort", _password, "Bleibt auf diesem Computer (verschlüsselt), nie in der Cloud.", _connectionTab)));
+        var codeHint = new TextBlock { Text = "Bestätige diesen Code im Browser. ThixBill verbindet sich, sobald du dort „Erlauben“ gewählt hast.", TextWrapping = TextWrapping.Wrap }
+            .Themed("MatText.Muted");
+        var cancelSignIn = Ui.Button("x", "Abbrechen");
+        cancelSignIn.Click += (_, _) => _signingIn?.Cancel();
+        _code.Use(TextBlock.ForegroundProperty, "Mat.AccentText");
+        _code.Use(TextBlock.FontFamilyProperty, "Mat.Mono");
+        _codeCard.Child = new StackPanel { Spacing = 8, Children = { Ui.Text("Dein Code", "MatText.Muted"), _code, codeHint, new ActionBar { Children = { cancelSignIn } } } };
+        _codeCard.Themed("MatCard");
+        _codeCard.Margin = new Thickness(0, 8, 0, 8);
+        _signIn.Click += async (_, _) => await SignInAsync();
         _account.Themed("MatText.Muted");
-        _check.Click += async (_, _) => await CheckAsync();
+        _account.Margin = new Thickness(12, 0, 0, 0);
         _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ServerUrl), "Adresse von MatBill", _serverUrl, tab: _connectionTab));
-        _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ApiKey), "API-Schlüssel", _apiKey,
-            "In MatBill unter Einstellungen › API einen Client mit „Darf wie ein Programm alles lesen und ändern (ThixBill)“ anlegen. Bleibt verschlüsselt auf diesem Computer.", _connectionTab));
-        _matBillPart.Children.Add(new ActionBar { Margin = new Thickness(0, 4, 0, 4), Children = { _check } });
-        _matBillPart.Children.Add(_account);
+        _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ApiKey), "Anmeldung", new DockPanel { Children = { Ui.Docked(_signIn, Dock.Left), _account } },
+            "ThixBill öffnet MatBill im Browser; dort erlaubst du diesen Computer (als Administrator). Er bekommt einen eigenen Schlüssel, der verschlüsselt auf diesem Computer bleibt, nie in der Cloud. " +
+            "In MatBill unter Einstellungen › API trennst du ihn wieder.", _connectionTab));
+        _matBillPart.Children.Add(_codeCard);
         _connectionTab.Content = new StackPanel { Spacing = 4, Children = { _folderPart, _sharePart, _matBillPart } };
 
         _tabs.Items.Add(_generalTab);
@@ -115,6 +129,7 @@ public sealed class LibraryForm : UserControl
                 }
             }
         };
+        DetachedFromVisualTree += (_, _) => _signingIn?.Cancel();
         _frame.Body = PageFrame.FormBody(_tabs, 820);
         _frame.SetFooter(PageFrame.FormActions(_save, _back, _delete));
         Content = _frame;
@@ -132,6 +147,16 @@ public sealed class LibraryForm : UserControl
     internal TabControl Tabs => _tabs;
 
     internal Button SaveButton => _save;
+
+    internal TextBox ServerUrlBox => _serverUrl;
+
+    internal Button SignInButton => _signIn;
+
+    internal Border CodeCard => _codeCard;
+
+    internal TextBlock CodeText => _code;
+
+    internal TextBlock AccountText => _account;
 
     public static string IconOf(LibraryKind kind) => kind switch
     {
@@ -155,7 +180,9 @@ public sealed class LibraryForm : UserControl
 
     public void Load(Guid? id)
     {
+        _signingIn?.Cancel();
         _id = id;
+        _token = null;
         _fields.Clear();
         _frame.Message.Hide();
         var library = id is { } known ? LibraryService.Find(known) : null;
@@ -178,10 +205,10 @@ public sealed class LibraryForm : UserControl
         _password.Text = "";
         _password.Watermark = library?.HasSecret == true && library.Kind == LibraryKind.NetworkShare ? "gespeichert – leer lassen, um es zu behalten" : "";
         _serverUrl.Text = library?.ServerUrl ?? "";
-        _apiKey.Text = "";
-        _apiKey.Watermark = library?.HasSecret == true && library.Kind == LibraryKind.MatBill ? "gespeichert – leer lassen, um ihn zu behalten" : "mbk_…";
         _accountName = library?.AccountName ?? "";
-        _account.Text = _accountName.Length > 0 ? $"Verbunden als Client „{_accountName}“." : "";
+        var signedIn = library is { HasSecret: true, Kind: LibraryKind.MatBill };
+        _account.Text = signedIn ? (_accountName.Length > 0 ? $"Angemeldet als „{_accountName}“." : "Angemeldet.") : "Noch nicht angemeldet.";
+        SetSignInLabel(signedIn ? "Neu anmelden" : "Im Browser anmelden");
         _delete.IsVisible = library is not null;
         _save.IsEnabled = _delete.IsEnabled = !AccessPolicy.IsConfigurationLocked;
         if (AccessPolicy.IsConfigurationLocked)
@@ -223,29 +250,65 @@ public sealed class LibraryForm : UserControl
         }
     }
 
-    private async Task CheckAsync()
+    private void SetSignInLabel(string text)
     {
-        _fields.Clear();
-        _frame.Message.Hide();
-        var key = (_apiKey.Text ?? "").Trim();
-        if (key.Length == 0)
+        _signIn.Content = new IconLabel { Icon = "globe", Text = text };
+        AutomationProperties.SetName(_signIn, text);
+    }
+
+    /// <summary>
+    /// The sign-in of this computer: MatBill answers a code, the browser opens MatBill's page to allow it, ThixBill asks until the person said yes and then
+    /// checks the key it got (the app API answers with it).
+    /// </summary>
+    private async Task SignInAsync()
+    {
+        if (_signingIn is not null)
         {
-            _fields.ShowError(nameof(LibraryInput.ApiKey), "Gib den API-Schlüssel an, um die Verbindung zu prüfen.");
             return;
         }
 
-        _check.IsEnabled = false;
-        await PageActions.RunAsync(_frame.Message, async () =>
+        _fields.Clear();
+        _frame.Message.Hide();
+        _signingIn = new CancellationTokenSource();
+        _signIn.IsEnabled = false;
+        var serverUrl = (_serverUrl.Text ?? "").Trim();
+        try
         {
-            var info = await LibraryService.CheckMatBillAsync(_serverUrl.Text ?? "", key);
+            var start = await LibraryService.StartMatBillSignInAsync(serverUrl, _signingIn.Token);
+            _code.Text = start.UserCode;
+            _codeCard.IsVisible = true;
+            Ui.OpenExternal(start.VerificationUrl);
+            var token = await LibraryService.WaitForMatBillSignInAsync(serverUrl, start, _signingIn.Token);
+            var info = await LibraryService.CheckMatBillAsync(serverUrl, token.Token, _signingIn.Token);
+            _token = token.Token;
             _accountName = info.Client;
-            _account.Text = $"Verbunden mit {info.Server} {info.Version} als Client „{info.Client}“.";
+            _account.Text = $"Angemeldet bei {info.Server} {info.Version} als „{info.Client}“" + (string.IsNullOrWhiteSpace(token.AccountName) ? "." : $", erlaubt von {token.AccountName}.");
+            SetSignInLabel("Neu anmelden");
             if (string.IsNullOrWhiteSpace(_name.Text))
             {
                 _name.Text = "MatBill";
             }
-        }, "Die Verbindung steht. Speichere die Bibliothek.", _fields);
-        _check.IsEnabled = true;
+
+            _frame.Message.Show("Angemeldet. Speichere die Bibliothek, um sie zu öffnen.", InfoSeverity.Success);
+        }
+        catch (OperationCanceledException)
+        {
+            _frame.Message.Show("Die Anmeldung wurde abgebrochen.", InfoSeverity.Info);
+        }
+        catch (BusinessException exception)
+        {
+            if (!_fields.ShowError(exception.Field, exception.Message))
+            {
+                _frame.Message.Show(exception.Message, InfoSeverity.Error);
+            }
+        }
+        finally
+        {
+            _codeCard.IsVisible = false;
+            _signIn.IsEnabled = true;
+            _signingIn.Dispose();
+            _signingIn = null;
+        }
     }
 
     private async Task SaveAsync()
@@ -262,7 +325,7 @@ public sealed class LibraryForm : UserControl
             UserName = (_userName.Text ?? "").Trim(),
             Password = string.IsNullOrEmpty(_password.Text) ? null : _password.Text,
             ServerUrl = (_serverUrl.Text ?? "").Trim(),
-            ApiKey = string.IsNullOrEmpty(_apiKey.Text) ? null : _apiKey.Text,
+            ApiKey = Kind == LibraryKind.MatBill ? _token : null,
             AccountName = _accountName,
         };
         Library? library = null;
@@ -276,7 +339,7 @@ public sealed class LibraryForm : UserControl
         }
 
         _password.Text = "";
-        _apiKey.Text = "";
+        _token = null;
         if (_id is null || LibraryService.Current?.Id == library.Id)
         {
             if (Ui.MainOf(this) is { } window)

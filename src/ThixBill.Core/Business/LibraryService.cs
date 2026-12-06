@@ -40,7 +40,7 @@ public sealed record LibraryInput
 
     public string ServerUrl { get; init; } = "";
 
-    /// <summary>The API key of MatBill (<c>mbk_…</c>).</summary>
+    /// <summary>The key of this computer in MatBill (<c>mbk_…</c>): what the sign-in in the browser gave (<see cref="LibraryService.WaitForMatBillSignInAsync"/>).</summary>
     public string? ApiKey { get; init; }
 
     public string AccountName { get; init; } = "";
@@ -197,7 +197,7 @@ public static class LibraryService
 
                 if (existing is null && string.IsNullOrWhiteSpace(input.ApiKey))
                 {
-                    throw new BusinessException("Gib den API-Schlüssel aus MatBill an (Einstellungen › API).", nameof(LibraryInput.ApiKey));
+                    throw new BusinessException(SignInFirst, nameof(LibraryInput.ApiKey));
                 }
 
                 if (input.ApiKey is { Length: > 0 } key && !key.Trim().StartsWith("mbk_", StringComparison.Ordinal))
@@ -254,14 +254,66 @@ public static class LibraryService
         CloudSyncService.Kick();
     }
 
+    // ---- MatBill ---------------------------------------------------------------------------------------------------
+
+    private const string SignInFirst = "Melde diesen Computer bei MatBill an: „Im Browser anmelden“.";
+
+    /// <summary>
+    /// Starts the sign-in of this computer in MatBill: MatBill answers a code; the person opens <see cref="MatBillDeviceStart.VerificationUrl"/> in the browser
+    /// (signed in to MatBill as an administrator) and allows this computer. No key is copied by hand.
+    /// </summary>
+    public static async Task<MatBillDeviceStart> StartMatBillSignInAsync(string serverUrl, CancellationToken cancellationToken = default)
+    {
+        var url = CheckMatBillUrl(serverUrl);
+        using var client = MatBillClient.Create(url, null);
+        try
+        {
+            return await client.StartDeviceSignInAsync(AppInfo.MachineName, cancellationToken);
+        }
+        catch (StorageException ex)
+        {
+            throw new BusinessException(ex.Message, nameof(LibraryInput.ServerUrl));
+        }
+    }
+
+    /// <summary>Waits until the person allowed this computer in the browser (or it expired, or they said no) and returns its key.</summary>
+    public static async Task<MatBillDeviceToken> WaitForMatBillSignInAsync(string serverUrl, MatBillDeviceStart start, CancellationToken cancellationToken = default)
+    {
+        using var client = MatBillClient.Create(CheckMatBillUrl(serverUrl), null);
+        var until = DateTime.UtcNow.AddSeconds(Math.Max(30, start.ExpiresIn));
+        while (DateTime.UtcNow < until)
+        {
+            await Task.Delay(SignInPollInterval ?? TimeSpan.FromSeconds(Math.Clamp(start.Interval, 1, 10)), cancellationToken);
+            try
+            {
+                if (await client.PollDeviceSignInAsync(start.DeviceCode, cancellationToken) is { } token)
+                {
+                    return token;
+                }
+            }
+            catch (StorageException ex) when (ex.Kind == StorageErrorKind.Unreachable)
+            {
+                // a short break of the network: ask again
+            }
+            catch (StorageException ex)
+            {
+                throw new BusinessException(ex.Message, nameof(LibraryInput.ApiKey));
+            }
+        }
+
+        throw new BusinessException("Die Anmeldung ist abgelaufen. Bitte noch einmal.", nameof(LibraryInput.ApiKey));
+    }
+
+    /// <summary>Tests ask without the pause of MatBill's interval.</summary>
+    internal static TimeSpan? SignInPollInterval { get; set; }
+
     /// <summary>Asks a MatBill server with a key whether it can be a library (its app API answers and the key may use it).</summary>
     public static async Task<MatBillInfo> CheckMatBillAsync(string serverUrl, string apiKey, CancellationToken cancellationToken = default)
     {
-        AccessPolicy.EnsureLibraryKindAllowed(LibraryKind.MatBill);
-        var url = serverUrl.Trim().TrimEnd('/');
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
+        var url = CheckMatBillUrl(serverUrl);
+        if (string.IsNullOrWhiteSpace(apiKey))
         {
-            throw new BusinessException("Gib die Adresse von MatBill an (https://…).", nameof(LibraryInput.ServerUrl));
+            throw new BusinessException(SignInFirst, nameof(LibraryInput.ApiKey));
         }
 
         using var client = MatBillClient.Create(url, apiKey.Trim());
@@ -271,8 +323,20 @@ public static class LibraryService
         }
         catch (StorageException ex)
         {
-            throw new BusinessException(ex.Message, nameof(LibraryInput.ApiKey));
+            throw new BusinessException(ex.Message, ex.Kind == StorageErrorKind.Unreachable ? nameof(LibraryInput.ServerUrl) : nameof(LibraryInput.ApiKey));
         }
+    }
+
+    private static string CheckMatBillUrl(string serverUrl)
+    {
+        AccessPolicy.EnsureLibraryKindAllowed(LibraryKind.MatBill);
+        var url = serverUrl.Trim().TrimEnd('/');
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
+        {
+            throw new BusinessException("Gib die Adresse von MatBill an (https://…).", nameof(LibraryInput.ServerUrl));
+        }
+
+        return url;
     }
 
     // ---- Open, scan, watch -----------------------------------------------------------------------------------------

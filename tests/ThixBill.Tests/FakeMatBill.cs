@@ -23,6 +23,21 @@ internal sealed class FakeMatBill : HttpMessageHandler
 
     public bool CanUseApp { get; set; } = true;
 
+    /// <summary>False: an old MatBill without the sign-in in the browser (device/start answers 401 like any call without a key).</summary>
+    public bool SupportsSignIn { get; set; } = true;
+
+    /// <summary>The body of the last <c>device/start</c> (client and device name).</summary>
+    public JsonObject? LastSignIn { get; private set; }
+
+    /// <summary>The sign-in waiting for the person: <c>pending</c>, <c>approved</c>, <c>denied</c>, <c>done</c>.</summary>
+    public string? SignInState { get; private set; }
+
+    /// <summary>The person allows the computer in the browser.</summary>
+    public void Approve() => SignInState = "approved";
+
+    /// <summary>The person says no.</summary>
+    public void Deny() => SignInState = "denied";
+
     public List<string> Calls { get; } = [];
 
     public Dictionary<string, byte[]> Receipts { get; } = [];
@@ -51,6 +66,17 @@ internal sealed class FakeMatBill : HttpMessageHandler
         var path = request.RequestUri!.AbsolutePath;
         var prefix = "/api/app/v1/";
         Calls.Add($"{request.Method} {path}");
+        if (path.StartsWith(prefix + "device/", StringComparison.Ordinal) && SupportsSignIn)
+        {
+            var input = JsonNode.Parse(await request.Content!.ReadAsStringAsync(cancellationToken))!.AsObject();
+            return path[(prefix.Length + "device/".Length)..] switch
+            {
+                "start" => StartSignIn(input),
+                "poll" => PollSignIn(input),
+                _ => Error(HttpStatusCode.NotFound, "not_found", "Not found."),
+            };
+        }
+
         if (request.Headers.Authorization?.Parameter != Key)
         {
             return Error(HttpStatusCode.Unauthorized, "unauthorized", "Unknown key.");
@@ -66,6 +92,38 @@ internal sealed class FakeMatBill : HttpMessageHandler
         lock (_gate)
         {
             return Handle(request.Method, parts, request.RequestUri.Query, body, request.Content?.Headers.ContentType?.MediaType);
+        }
+    }
+
+    private HttpResponseMessage StartSignIn(JsonObject input)
+    {
+        LastSignIn = input;
+        SignInState = "pending";
+        return Json(new JsonObject
+        {
+            ["deviceCode"] = "geheimer-geraetecode", ["userCode"] = "WXYZ-1234", ["verificationUrl"] = "https://bill.example.com/Admin/Api/Link?code=WXYZ-1234",
+            ["interval"] = 1, ["expiresIn"] = 600,
+        });
+    }
+
+    private HttpResponseMessage PollSignIn(JsonObject input)
+    {
+        if (input["deviceCode"]?.GetValue<string>() != "geheimer-geraetecode")
+        {
+            return Error(HttpStatusCode.BadRequest, "expired_token", "Unknown or expired.");
+        }
+
+        switch (SignInState)
+        {
+            case "pending":
+                return Error((HttpStatusCode)428, "authorization_pending", "Not allowed yet.");
+            case "approved":
+                SignInState = "done";
+                return Json(new JsonObject { ["token"] = Key, ["accountName"] = "Anna Admin" });
+            case "denied":
+                return Error(HttpStatusCode.BadRequest, "access_denied", "Denied.");
+            default:
+                return Error(HttpStatusCode.BadRequest, "expired_token", "Fetched already.");
         }
     }
 

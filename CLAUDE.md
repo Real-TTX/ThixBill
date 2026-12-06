@@ -29,14 +29,15 @@ self test, snapshots, CI) came from ThixPhoto (ThixSync); the app follows MatDes
     back, an issued document never changes, **two computers never give the same number** (40 claims at once), a change of another computer and an
     older save refused, cancelling, payments, quote → invoice, small business, a series making each date once on two computers, receipts renamed
     with their expense, a supplier's e-invoice as an expense, files written by hand, the index cache, the export, policies and a read-only library,
-    the sample library), MatBill against `FakeMatBill` (`MatBillTests`: key and right, numbers and PDFs of the server, the change feed, conflicts,
+    the sample library), MatBill against `FakeMatBill` (`MatBillTests`: the sign-in in the browser (device/start, device/poll), key and right, numbers and PDFs of the server, the change feed, conflicts,
     no part payments and the 204 of a payment taken back, series never run here, receipts), ThixCloud against `FakeCloud` (`CloudSyncTests`:
     libraries without secrets, a cloud library carried file by file to another device and back, paths from the cloud never leaving the library,
     a removed library), setup/autostart/updates (`PlatformTests`). No internet, no accounts.
   - `tests/ThixBill.UiTests`: the UI rendered headless (`WindowTests`: first start, an invoice written, previewed, issued and paid in parts,
     cancelling with a reason, a customer form, receipts becoming expenses, the company page with patterns and the sample paper, the menu with the
     years and the keys, the overview, a read-only library, every page light/dark, About from the version, no colour of its own; every test ends
-    with no exception a handler threw on the dispatcher – `TestApp.LateErrors`), `TitleBarTests`.
+    with no exception a handler threw on the dispatcher – `TestApp.LateErrors`), `TitleBarTests`, `LibrarySignInTests` (the MatBill form signs in
+    in the browser: code card, MatBill's page opened, the key taken).
   Tests never touch real data, the Keychain, the registry or LaunchAgents (`TestData`). `SampleLibrary` (Core) makes "Nordlicht Design"
   through the services (company, four customers, four products, invoices paid/open/overdue/cancelled, quotes, a draft, a series, expenses):
   tests, self test and snapshots use it.

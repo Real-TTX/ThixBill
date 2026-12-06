@@ -307,7 +307,7 @@ public sealed class WindowTests : IDisposable
         Assert.DoesNotContain(offenders, name => name is not "App.axaml.cs");
     }
 
-    private static void Click(Control control) => control.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    internal static void Click(Control control) => control.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
     private static void Press(Control target, Key key, KeyModifiers modifiers = KeyModifiers.None) =>
         target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers, Source = target });
@@ -320,7 +320,7 @@ public sealed class WindowTests : IDisposable
     private static bool Shows(Control root, string text) => root.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == text && block.IsEffectivelyVisible);
 
     /// <summary>Closes the window – and nothing a handler threw on the dispatcher went unseen meanwhile.</summary>
-    private static void Close(MainWindow window)
+    internal static void Close(MainWindow window)
     {
         window.IsExiting = true;
         window.Close();
