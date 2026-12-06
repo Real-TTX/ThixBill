@@ -188,6 +188,11 @@ public sealed class WindowTests : IDisposable
 
         page.SelectTab(CompanyPage.PaperTab);
         await TestData.UntilAsync(() => page.GetVisualDescendants().OfType<PaperView>().Any(view => view.PageCount > 0), "the sample invoice is drawn");
+
+        // a save on the paper tab draws the sample again, it never stays empty
+        Click(page.SaveButton);
+        await TestData.SettleAsync();
+        await TestData.UntilAsync(() => page.GetVisualDescendants().OfType<PaperView>().Any(view => view.PageCount > 0), "the sample invoice is drawn again after a save");
         Close(window);
     }
 

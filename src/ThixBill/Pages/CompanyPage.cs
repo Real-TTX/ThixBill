@@ -182,7 +182,14 @@ public sealed class CompanyPage : UserControl
         _design.SelectedIndex = (int)_company.Design;
         ShowLogo();
         ShowNumberPreview();
+
+        // the sample shows the company as it is now: drawn again at once when its tab is open (after a save on it), else when the tab opens
         _sample.Clear();
+        if (_tabs.SelectedItem == _paperTab)
+        {
+            _ = ShowSampleAsync();
+        }
+
         var readOnly = LibraryService.IsServer || !LibraryService.CanWrite;
         _save.IsEnabled = _chooseLogo.IsEnabled = _removeLogo.IsEnabled = !readOnly && LibraryService.Current is not null;
         if (LibraryService.Current is null)
