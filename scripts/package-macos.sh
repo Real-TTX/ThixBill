@@ -6,7 +6,9 @@
 #
 # Out: ThixBill-macOS-<arch>.zip and ThixBill-macOS-<arch>.dmg.
 #
-# Runs on macOS (iconutil, codesign, ditto, hdiutil). The app has a window and a Dock icon and keeps a menu bar icon.
+# Runs on macOS (iconutil, codesign, ditto, hdiutil). The app has a window (and with "Anwendung ins Tray minimieren" a menu bar icon); whether
+# it shows in the Dock is not in Info.plist: that option decides at run time (TrayBehavior – on: in the Dock only while the window is open, off – the
+# default –: an ordinary app in the Dock).
 # Without an Apple Developer ID the app is signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once
 # (right click > Öffnen, or System Settings > Privacy & Security). A library in a protected folder (Pictures, Desktop, Documents,
 # external and network volumes) asks for access once; "Festplattenvollzugriff" lets ThixBill reach everything.
