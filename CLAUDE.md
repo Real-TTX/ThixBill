@@ -48,7 +48,9 @@ self test, snapshots, CI) came from ThixPhoto (ThixSync); the app follows MatDes
   PdfPig, XRechnung, the export ZIP, token store, shortcuts, every window); CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixBill.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
   `node ../MatCloud/tools/contract-copy.js src/ThixBill.Core`. Collections: `libraries`, `files`.
-- **MatDesktop** (`src/ThixBill/MatDesktop/`) is a COPY from MatDesign: never edit it here (the sidebar is our own `Controls/BillSidebar`).
+- **MatDesktop** (`src/ThixBill/MatDesktop/`) is a COPY from MatDesign (0.5.0): never edit it here (the sidebar is our own `Controls/BillSidebar`).
+  The menu of the program on macOS is MatDesktop's (`UseMatAppMenu()` in `Program`, `MatAppMenu.Install` in `App.Initialize`; the program's own
+  `MacOSPlatformOptions` also set `DisableDefaultApplicationMenuItems`): "Über ThixBill" opens the main window on About, "Einstellungen …" (⌘,) on the settings.
 - Icons: `cd tools && npm install && node logo.js && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixBill/Assets`
   (accent `#1E3A8A`, a deeper navy than MatBill's blue). render-icons.js uses Playwright's headless shell, never Edge with a fresh profile.
 - `THIXBILL_DATA_DIR=<folder>` runs an own instance with its own data (and its own device id: a second "computer").

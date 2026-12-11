@@ -46,6 +46,10 @@ public partial class App : Application
         MatText.Language = "de";
         // the icon of every window (MatWindow.DefaultIcon): the main window, the dialogs, the setup
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
+        // the menu of the program on macOS: "Über ThixBill" opens About, "Einstellungen …" the settings (both in the main window, shown first)
+        MatAppMenu.Install(this, "ThixBill",
+            about: () => ShowMainWindow(window => window.ShowAbout()),
+            settings: () => ShowMainWindow(window => window.ShowSettings()));
     }
 
     public override void OnFrameworkInitializationCompleted()

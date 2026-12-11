@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using MatDesktop;
 
 namespace ThixBill;
 
@@ -36,8 +37,11 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            // A window app with a menu bar icon: in the Dock while it runs (a click on it shows the window again).
-            .With(new MacOSPlatformOptions { ShowInDock = true })
+            // macOS: the menu of the program has its own items in German (ausblenden, beenden …), MatAppMenu
+            .UseMatAppMenu()
+            // A window app with a menu bar icon: in the Dock while it runs (a click on it shows the window again). These options replace the ones
+            // UseMatAppMenu set, so they leave out Avalonia's standard items of the menu too (else it would have them twice, in English).
+            .With(new MacOSPlatformOptions { ShowInDock = true, DisableDefaultApplicationMenuItems = true })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }
