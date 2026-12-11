@@ -25,7 +25,7 @@ public partial class App : Application
     public const string TrayArgument = "--tray";
 
     /// <summary>MatBill's accent (IDENT-01): MatDesktop derives every accent token of light and dark from it.</summary>
-    public const string Accent = "#1E3A8A";
+    public const string Accent = "#1D4ED8";
 
     private IClassicDesktopStyleApplicationLifetime? _desktop;
     private MatSingleInstance? _instance;

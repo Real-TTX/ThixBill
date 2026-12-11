@@ -52,7 +52,7 @@ self test, snapshots, CI) came from MatPhoto (ThixSync); the app follows MatDesi
   The menu of the program on macOS is MatDesktop's (`MatAppMenu.Install` in `App.Initialize`; no `UseMatAppMenu()`: the program's own
   `MacOSPlatformOptions` set `DisableDefaultApplicationMenuItems`, which the menu reads): "Über MatBill" opens the main window on About, "Einstellungen …" (⌘,) on the settings, "MatBill beenden" (⌘Q) ends it like the tray's "Beenden".
 - Icons: `cd tools && npm install && node logo.js && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/MatBill/Assets`
-  (accent `#1E3A8A`, a deeper navy than MatBill's blue). render-icons.js uses Playwright's headless shell, never Edge with a fresh profile.
+  (accent `#1D4ED8`, MatBill's blue, Matthix.Apps docs/ICONS.md). render-icons.js uses Playwright's headless shell, never Edge with a fresh profile.
 - `MATBILL_DATA_DIR=<folder>` runs an own instance with its own data (and its own device id: a second "computer").
 - `scripts/package-macos.sh` builds `MatBill.app`, the update zip and the dmg.
 
