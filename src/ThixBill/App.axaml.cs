@@ -49,7 +49,9 @@ public partial class App : Application
         // the menu of the program on macOS: "Über ThixBill" opens About, "Einstellungen …" the settings (both in the main window, shown first)
         MatAppMenu.Install(this, "ThixBill",
             about: () => ShowMainWindow(window => window.ShowAbout()),
-            settings: () => ShowMainWindow(window => window.ShowSettings()));
+            settings: () => ShowMainWindow(window => window.ShowSettings()),
+            // "beenden" (⌘Q) ends ThixBill as the tray's "Beenden" does (closing the window only hides it)
+            quit: () => ExitApplication());
     }
 
     public override void OnFrameworkInitializationCompleted()
