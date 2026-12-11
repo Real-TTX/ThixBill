@@ -1,4 +1,4 @@
-# ThixBill – Logo
+# MatBill – Logo
 
 Ein **Kassenbon** (ein weißes Blatt mit gezacktem Abrissrand) mit den ausgestanzten Zeilen einer Rechnung – Überschrift, zwei Positionen
 mit Beträgen, die fette Zeile der Summe – auf einer Kachel im Verlauf von klarem Blau zum Marineblau des Akzents **#1E3A8A**, einer
@@ -14,7 +14,7 @@ Textfarbe, „Bill“ im Akzent.
 | `logo-cloud.svg` | Eintrag in ThixCloud / ThixLauncher | Kachel ohne Rand für runde Masken, mit Wolke |
 
 Erzeugt von `tools/logo.js`; `tools/render-icons.js` rendert alle Größen nach `png/` (macOS-Varianten mit Apples Rand) und die
-Programmsymbole nach `src/ThixBill/Assets` (`thixbill.ico`, `logo-256.png`, `logo-64.png`, `tray-windows.ico`, `tray-macos.png`).
+Programmsymbole nach `src/MatBill/Assets` (`matbill.ico`, `logo-256.png`, `logo-64.png`, `tray-windows.ico`, `tray-macos.png`).
 
 ```powershell
 cd tools; npm install; node logo.js; node render-icons.js

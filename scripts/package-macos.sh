@@ -1,15 +1,15 @@
 #!/bin/sh
-# Packs a published macOS build into ThixBill.app, a zip (for the update of installed versions) and a disk image
-# (for the first installation: drag ThixBill into "Programme").
+# Packs a published macOS build into MatBill.app, a zip (for the update of installed versions) and a disk image
+# (for the first installation: drag MatBill into "Programme").
 #
 #   scripts/package-macos.sh <publish folder> <rid: osx-arm64|osx-x64> <version> <build number> <output folder>
 #
-# Out: ThixBill-macOS-<arch>.zip and ThixBill-macOS-<arch>.dmg.
+# Out: MatBill-macOS-<arch>.zip and MatBill-macOS-<arch>.dmg.
 #
 # Runs on macOS (iconutil, codesign, ditto, hdiutil). The app has a window and a Dock icon and keeps a menu bar icon.
 # Without an Apple Developer ID the app is signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once
 # (right click > Öffnen, or System Settings > Privacy & Security). A library in a protected folder (Pictures, Desktop, Documents,
-# external and network volumes) asks for access once; "Festplattenvollzugriff" lets ThixBill reach everything.
+# external and network volumes) asks for access once; "Festplattenvollzugriff" lets MatBill reach everything.
 set -eu
 
 publish="$1"
@@ -20,24 +20,24 @@ out="$5"
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 arch="${rid#osx-}"
-major=$(sed -n 's:.*<ThixBillMajor>\(.*\)</ThixBillMajor>.*:\1:p' "$root/Directory.Build.props")
-minor=$(sed -n 's:.*<ThixBillMinor>\(.*\)</ThixBillMinor>.*:\1:p' "$root/Directory.Build.props")
+major=$(sed -n 's:.*<MatBillMajor>\(.*\)</MatBillMajor>.*:\1:p' "$root/Directory.Build.props")
+minor=$(sed -n 's:.*<MatBillMinor>\(.*\)</MatBillMinor>.*:\1:p' "$root/Directory.Build.props")
 work="$(mktemp -d)"
-app="$work/ThixBill.app"
+app="$work/MatBill.app"
 
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$out"
 cp -R "$publish/." "$app/Contents/MacOS/"
-chmod +x "$app/Contents/MacOS/ThixBill"
+chmod +x "$app/Contents/MacOS/MatBill"
 
 # App icon from the rendered branding (tools/render-icons.js): the macOS variant keeps Apple's margin around the tile.
-iconset="$work/ThixBill.iconset"
+iconset="$work/MatBill.iconset"
 mkdir -p "$iconset"
 for size in 16 32 128 256 512; do
-  cp "$root/branding/png/thixbill-mac-${size}.png" "$iconset/icon_${size}x${size}.png"
+  cp "$root/branding/png/matbill-mac-${size}.png" "$iconset/icon_${size}x${size}.png"
   double=$((size * 2))
-  cp "$root/branding/png/thixbill-mac-${double}.png" "$iconset/icon_${size}x${size}@2x.png"
+  cp "$root/branding/png/matbill-mac-${double}.png" "$iconset/icon_${size}x${size}@2x.png"
 done
-iconutil -c icns "$iconset" -o "$app/Contents/Resources/ThixBill.icns"
+iconutil -c icns "$iconset" -o "$app/Contents/Resources/MatBill.icns"
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -45,7 +45,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>info.schmoldt.thixbill</string>
+  <string>info.schmoldt.matbill.desktop</string>
   <key>CFBundleName</key>
   <string>MatBill</string>
   <key>CFBundleDisplayName</key>
@@ -53,9 +53,9 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSHasLocalizedDisplayName</key>
   <true/>
   <key>CFBundleExecutable</key>
-  <string>ThixBill</string>
+  <string>MatBill</string>
   <key>CFBundleIconFile</key>
-  <string>ThixBill</string>
+  <string>MatBill</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -88,7 +88,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# The bundle stays ThixBill.app (updates and the launcher find it there, Matthix.Apps docs/NAMING.md §5); Finder, Dock and Launchpad show
+# The bundle stays MatBill.app (updates and the launcher find it there, Matthix.Apps docs/NAMING.md §5); Finder, Dock and Launchpad show
 # the name of the product through the localized display name.
 for lang in de en Base; do
   mkdir -p "$app/Contents/Resources/$lang.lproj"
@@ -100,7 +100,7 @@ codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 
 # Update package (MacAppBundle unpacks it with ditto) and disk image for the first installation.
-ditto -c -k --keepParent "$app" "$out/ThixBill-macOS-${arch}.zip"
+ditto -c -k --keepParent "$app" "$out/MatBill-macOS-${arch}.zip"
 
 dmg_root="$work/dmg"
 mkdir -p "$dmg_root"
@@ -108,7 +108,7 @@ cp -R "$app" "$dmg_root/"
 ln -s /Applications "$dmg_root/Programme"
 # hdiutil fails now and then with "Resource busy" on the CI runners (Spotlight, a disk image of the run before): try again a few times
 for attempt in 1 2 3 4 5; do
-  if hdiutil create -volname "MatBill" -srcfolder "$dmg_root" -ov -format UDZO "$out/ThixBill-macOS-${arch}.dmg" >/dev/null; then
+  if hdiutil create -volname "MatBill" -srcfolder "$dmg_root" -ov -format UDZO "$out/MatBill-macOS-${arch}.dmg" >/dev/null; then
     break
   fi
   if [ "$attempt" = 5 ]; then

@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <!--
-    The desktop projects (ThixBill.Core, ThixBill and the tests) use the Windows target framework when they are built on
+    The desktop projects (MatBill.Core, MatBill and the tests) use the Windows target framework when they are built on
     Windows: it brings the Windows APIs (shell, network connections). On macOS they are plain net10.0.
     The contract of MatCloud stays net10.0-compatible code.
   -->
@@ -32,21 +32,21 @@
     The build number is the GitHub run number and increases with every build; the update check compares it.
   -->
   <PropertyGroup>
-    <ThixBillMajor>0</ThixBillMajor>
-    <ThixBillMinor>1</ThixBillMinor>
+    <MatBillMajor>0</MatBillMajor>
+    <MatBillMinor>1</MatBillMinor>
 
     <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
     <Channel Condition="'$(Channel)' == ''">local</Channel>
     <BuildDate Condition="'$(BuildDate)' == ''">$([System.DateTime]::UtcNow.ToString('yyyyMMdd'))</BuildDate>
 
-    <Version>$(ThixBillMajor).$(ThixBillMinor).$(BuildNumber)</Version>
-    <AssemblyVersion>$(ThixBillMajor).$(ThixBillMinor).0.0</AssemblyVersion>
-    <FileVersion>$(ThixBillMajor).$(ThixBillMinor).$(BuildNumber).0</FileVersion>
+    <Version>$(MatBillMajor).$(MatBillMinor).$(BuildNumber)</Version>
+    <AssemblyVersion>$(MatBillMajor).$(MatBillMinor).0.0</AssemblyVersion>
+    <FileVersion>$(MatBillMajor).$(MatBillMinor).$(BuildNumber).0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Channel)' == 'release'">
-    <InformationalVersion>$(ThixBillMajor).$(ThixBillMinor).$(BuildNumber)-$(BuildDate)</InformationalVersion>
+    <InformationalVersion>$(MatBillMajor).$(MatBillMinor).$(BuildNumber)-$(BuildDate)</InformationalVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Channel)' == 'nightly'">
     <InformationalVersion>nightly-$(BuildNumber)-$(BuildDate)</InformationalVersion>
@@ -57,9 +57,9 @@
 
   <!-- The running program needs channel and build number (update check, about page). -->
   <ItemGroup>
-    <AssemblyMetadata Include="ThixBillChannel" Value="$(Channel)" />
-    <AssemblyMetadata Include="ThixBillBuildNumber" Value="$(BuildNumber)" />
-    <AssemblyMetadata Include="ThixBillRepository" Value="Real-TTX/MatBillDesktop" />
+    <AssemblyMetadata Include="MatBillChannel" Value="$(Channel)" />
+    <AssemblyMetadata Include="MatBillBuildNumber" Value="$(BuildNumber)" />
+    <AssemblyMetadata Include="MatBillRepository" Value="Real-TTX/MatBillDesktop" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
-<p align="center"><img src="branding/png/thixbill-full.png" alt="ThixBill" width="420"></p>
+<p align="center"><img src="branding/png/matbill-full.png" alt="MatBill" width="420"></p>
 
-# ThixBill
+# MatBill
 
 **Rechnungen, Angebote und Ausgaben – für Windows und macOS.** Die Desktop-Schwester von MatBill: Rechnungen im Dokument-Editor,
 E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien, Ausgaben mit Belegen – und das alles als **lesbare Dateien** statt
@@ -11,12 +11,12 @@ oder dein **MatBill**-Server.
 
 ![Übersicht](docs/images/main-overview-light.png)
 
-## Was ThixBill kann
+## Was MatBill kann
 
 - **Bibliotheken** an vier Orten: ThixCloud (lokal arbeiten, auch offline, abgeglichen mit allen Geräten deines Kontos), Ordner,
   Netzwerkfreigabe (SMB, mit eigener Anmeldung) und MatBill (über dessen App-API; jeder Computer meldet sich im Browser an und wird dort freigegeben – kein Schlüssel zum Abtippen; „In MatBill öffnen“ in der Liste und im Formular öffnet MatBill im Browser, auf den Seiten von Rechnungen, Angeboten, Kunden, Artikeln, Ausgaben und Serien direkt den Eintrag in MatBill). Mehrere Bibliotheken,
   eine ist geöffnet (Wechsel in der Titelleiste).
-- **Seitenleiste** wie in ThixPhoto: Übersicht, Rechnungen, Angebote, Serien, Ausgaben, Kunden, Artikel – und die **Ablage** als Baum
+- **Seitenleiste** wie in MatPhoto: Übersicht, Rechnungen, Angebote, Serien, Ausgaben, Kunden, Artikel – und die **Ablage** als Baum
   der Jahre (2026 › Rechnungen, Angebote, Ausgaben), so wie die Ordner der Bibliothek.
 - **Übersicht**: Umsatz, Offen, Überfällig, Ausgaben des Jahres, was zu tun ist (überfällige Rechnungen, Entwürfe, offene Angebote,
   Belege zum Prüfen, fällige Serien), Umsatz und Ausgaben je Monat, zuletzt ausgestellt.
@@ -29,7 +29,7 @@ oder dein **MatBill**-Server.
 - **Zahlungen** (auch Teilzahlungen) bis „bezahlt“, zurücknehmbar; Angebote **angenommen / abgelehnt** und mit einem Klick **in eine
   Rechnung übernommen**; **Duplizieren**, „Als versendet“, Verlauf jedes Dokuments (wer hat wann auf welchem Computer was getan).
 - **Serien**: wöchentlich bis jährlich, jeder Termin vom ersten aus gezählt (31.01. → 28.02. → 31.03.), Leistungszeitraum, als Entwurf
-  oder sofort ausgestellt. Solange ThixBill läuft, wird aus jedem fälligen Termin eine Rechnung – auf mehreren Computern **nie doppelt**.
+  oder sofort ausgestellt. Solange MatBill läuft, wird aus jedem fälligen Termin eine Rechnung – auf mehreren Computern **nie doppelt**.
 - **Ausgaben** mit Belegen (PDF, Bild, XML …) neben der Ausgabe in der Bibliothek; ein Beleg ins Fenster ziehen legt eine Ausgabe an –
   eine **E-Rechnung des Lieferanten füllt alle Felder exakt**, ein anderes PDF wird so gut wie möglich gelesen und zum Prüfen markiert.
 - **Kunden** (Firma/Person, Kundennummer aus dem Nummernkreis, USt-IdNr., Leitweg-ID, eigenes Zahlungsziel, ihre Dokumente) und
@@ -71,9 +71,9 @@ Alles im Detail: [docs/FORMAT.md](docs/FORMAT.md). MatBill als Bibliothek: [docs
 
 ## Installieren
 
-- **Windows**: `ThixBillSetup.exe` aus den [Releases](https://github.com/Real-TTX/ThixBill/releases) – das Programm ist sein eigenes
+- **Windows**: `MatBillSetup.exe` aus den [Releases](https://github.com/Real-TTX/MatBillDesktop/releases) – das Programm ist sein eigenes
   Setup (Installieren, Aktualisieren, Entfernen), pro Benutzer, ohne Administratorrechte.
-- **macOS**: `ThixBill-macOS-arm64.dmg` (Apple Silicon) oder `-x64.dmg` (Intel) – ThixBill in „Programme“ ziehen.
+- **macOS**: `MatBill-macOS-arm64.dmg` (Apple Silicon) oder `-x64.dmg` (Intel) – MatBill in „Programme“ ziehen.
 - Auch über den **ThixLauncher**.
 
 Kanäle: **Release** (`main`, `0.1.<Build>-<Datum>`), **Nightly** (`dev`, `nightly-<Build>-<Datum>`); lokale Builds heißen `local-<Datum>`.
@@ -81,10 +81,10 @@ Kanäle: **Release** (`main`, `0.1.<Build>-<Datum>`), **Nightly** (`dev`, `night
 ## Entwickeln
 
 ```powershell
-dotnet build ThixBill.slnx
-dotnet test ThixBill.slnx
-dotnet run --project src/ThixBill
-dotnet run --project src/ThixBill -- --snapshot docs/images     # alle Fenster als Bilder (hell, dunkel)
+dotnet build MatBill.slnx
+dotnet test MatBill.slnx
+dotnet run --project src/MatBill
+dotnet run --project src/MatBill -- --snapshot docs/images     # alle Fenster als Bilder (hell, dunkel)
 ```
 
 .NET 10, Avalonia 11.3 mit MatDesktop, QuestPDF, ZUGFeRD-csharp, PdfPig, SQLite. Hinweise zum Code: [CLAUDE.md](CLAUDE.md).

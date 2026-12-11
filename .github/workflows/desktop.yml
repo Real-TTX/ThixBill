@@ -1,20 +1,20 @@
 name: desktop
 
-# Builds, tests and packages the ThixBill desktop app for Windows and macOS on every branch, versioned by branch:
+# Builds, tests and packages the MatBill desktop app for Windows and macOS on every branch, versioned by branch:
 #   main  -> release : <major>.<minor>.<run number>-<date>   e.g. 0.1.42-20261115
 #   dev   -> nightly : nightly-<run number>-<date>          e.g. nightly-43-20261115
 #   other -> local   : local-<date>                          (feature branches, pull requests: built and tested, never published)
 # The run number grows with every build of this workflow and is the build number the update check compares.
 #
 # Packages:
-#   Windows : ThixBillSetup.exe (the program is its own setup: install, update, uninstall)
-#   macOS   : ThixBill-macOS-<arm64|x64>.dmg (first installation) and .zip (update of installed versions)
-#   every build      : workflow artifact "ThixBill-<version>" (all packages + update manifest)
+#   Windows : MatBillSetup.exe (the program is its own setup: install, update, uninstall)
+#   macOS   : MatBill-macOS-<arm64|x64>.dmg (first installation) and .zip (update of installed versions)
+#   every build      : workflow artifact "MatBill-<version>" (all packages + update manifest)
 #   main (push or manual run) : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
 #   dev  (push or manual run) : rolling pre-release "nightly-channel" (OTA feed of nightly builds)
-# The update manifest thixbill-update.json (UpdateService, ThixLauncher: catalog entry "thixbill") names ThixBillSetup.exe for
-# win-x64 and ThixBill-macOS-<arch>.zip for osx-<arch>, plus the install options ("installer", src/ThixBill.Core/installer.json).
-# The cloud is ThixCloud (MatCloud, its own repository); src/ThixBill.Core/MatCloud is the copy of its contract.
+# The update manifest matbill-update.json (UpdateService, ThixLauncher: catalog entry "matbill") names MatBillSetup.exe for
+# win-x64 and MatBill-macOS-<arch>.zip for osx-<arch>, plus the install options ("installer", src/MatBill.Core/installer.json).
+# The cloud is ThixCloud (MatCloud, its own repository); src/MatBill.Core/MatCloud is the copy of its contract.
 
 on:
   push:
@@ -24,7 +24,7 @@ on:
       - 'tests/**'
       - 'branding/**'
       - 'scripts/**'
-      - 'ThixBill.slnx'
+      - 'MatBill.slnx'
       - 'Directory.Build.props'
       - 'global.json'
       - '.github/workflows/desktop.yml'
@@ -35,7 +35,7 @@ on:
       - 'tests/**'
       - 'branding/**'
       - 'scripts/**'
-      - 'ThixBill.slnx'
+      - 'MatBill.slnx'
       - 'Directory.Build.props'
       - 'global.json'
       - '.github/workflows/desktop.yml'
@@ -79,8 +79,8 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then channel=local; fi
           date=$(date -u +%Y%m%d)
           build=${GITHUB_RUN_NUMBER}
-          major=$(sed -n 's:.*<ThixBillMajor>\(.*\)</ThixBillMajor>.*:\1:p' Directory.Build.props)
-          minor=$(sed -n 's:.*<ThixBillMinor>\(.*\)</ThixBillMinor>.*:\1:p' Directory.Build.props)
+          major=$(sed -n 's:.*<MatBillMajor>\(.*\)</MatBillMajor>.*:\1:p' Directory.Build.props)
+          minor=$(sed -n 's:.*<MatBillMinor>\(.*\)</MatBillMinor>.*:\1:p' Directory.Build.props)
           case "$channel" in
             release) version="${major}.${minor}.${build}-${date}" ;;
             nightly) version="nightly-${build}-${date}" ;;
@@ -93,7 +93,7 @@ jobs:
             echo "version=$version"
             echo "props=-p:Channel=$channel -p:BuildNumber=$build -p:BuildDate=$date"
           } >> "$GITHUB_OUTPUT"
-          printf '### ThixBill (Desktop)\n\n- version: `%s`\n- channel: `%s`\n' "$version" "$channel" >> "$GITHUB_STEP_SUMMARY"
+          printf '### MatBill (Desktop)\n\n- version: `%s`\n- channel: `%s`\n' "$version" "$channel" >> "$GITHUB_STEP_SUMMARY"
 
   windows:
     needs: version
@@ -106,19 +106,19 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore
-        run: dotnet restore ThixBill.slnx
+        run: dotnet restore MatBill.slnx
 
       - name: Build
-        run: dotnet build ThixBill.slnx -c Release --no-restore ${{ needs.version.outputs.props }}
+        run: dotnet build MatBill.slnx -c Release --no-restore ${{ needs.version.outputs.props }}
 
-      # Every test project of the solution (ThixBill.Tests: library format, numbers, two computers on one share, issuing, cancelling,
-      # payments, series, expenses, export, MatBill against a fake server, cloud, setup; ThixBill.UiTests: the UI rendered headless).
+      # Every test project of the solution (MatBill.Tests: library format, numbers, two computers on one share, issuing, cancelling,
+      # payments, series, expenses, export, MatBill against a fake server, cloud, setup; MatBill.UiTests: the UI rendered headless).
       - name: Test
         timeout-minutes: 25
-        run: dotnet test ThixBill.slnx -c Release --no-build --logger GitHubActions --blame-hang-timeout 10m
+        run: dotnet test MatBill.slnx -c Release --no-build --logger GitHubActions --blame-hang-timeout 10m
 
       - name: Publish (win-x64, self-contained single file)
-        run: dotnet publish src/ThixBill/ThixBill.csproj -c Release -r win-x64 -o publish ${{ needs.version.outputs.props }}
+        run: dotnet publish src/MatBill/MatBill.csproj -c Release -r win-x64 -o publish ${{ needs.version.outputs.props }}
 
       # The published program is trimmed: it checks itself (SelfTest.cs) – JSON, SQLite, the library format, QuestPDF, the e-invoice
       # (ZUGFeRD, PdfPig), the export, the token store, shortcuts (COM) and every window – before anybody downloads it.
@@ -126,17 +126,17 @@ jobs:
         shell: pwsh
         timeout-minutes: 8
         run: |
-          $process = Start-Process -FilePath publish\ThixBill.exe -ArgumentList '--self-test', "$PWD\self-test.txt" -Wait -PassThru
+          $process = Start-Process -FilePath publish\MatBill.exe -ArgumentList '--self-test', "$PWD\self-test.txt" -Wait -PassThru
           if (Test-Path self-test.txt) { Get-Content self-test.txt } else { Write-Host 'no report written' }
           if ($process.ExitCode -ne 0) { throw "self test failed (exit code $($process.ExitCode))" }
 
-      # ThixBill.exe is its own setup (InstallService): started from the download it installs itself per user, "--update" is the
+      # MatBill.exe is its own setup (InstallService): started from the download it installs itself per user, "--update" is the
       # silent update, "--uninstall" the uninstaller. No installer tool needed.
       - name: Package setup
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          Copy-Item publish\ThixBill.exe artifacts\ThixBillSetup.exe
+          Copy-Item publish\MatBill.exe artifacts\MatBillSetup.exe
           Get-ChildItem artifacts | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
@@ -158,24 +158,24 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore
-        run: dotnet restore ThixBill.slnx
+        run: dotnet restore MatBill.slnx
 
       - name: Build
-        run: dotnet build ThixBill.slnx -c Release --no-restore ${{ needs.version.outputs.props }}
+        run: dotnet build MatBill.slnx -c Release --no-restore ${{ needs.version.outputs.props }}
 
       # The same tests as on Windows, here with the macOS defaults (Keychain, LaunchAgent, Finder).
       - name: Test
         timeout-minutes: 25
-        run: dotnet test ThixBill.slnx -c Release --no-build --logger GitHubActions --blame-hang-timeout 10m
+        run: dotnet test MatBill.slnx -c Release --no-build --logger GitHubActions --blame-hang-timeout 10m
 
-      # Per architecture: the app, ThixBill.app with dmg and zip (scripts/package-macos.sh).
+      # Per architecture: the app, MatBill.app with dmg and zip (scripts/package-macos.sh).
       - name: Publish and package (arm64 and x64)
         shell: bash
         run: |
           set -euo pipefail
           chmod +x scripts/package-macos.sh
           for rid in osx-arm64 osx-x64; do
-            dotnet publish src/ThixBill/ThixBill.csproj -c Release -r "$rid" -o "publish/$rid" ${{ needs.version.outputs.props }}
+            dotnet publish src/MatBill/MatBill.csproj -c Release -r "$rid" -o "publish/$rid" ${{ needs.version.outputs.props }}
             scripts/package-macos.sh "publish/$rid" "$rid" "${{ needs.version.outputs.version }}" "${{ needs.version.outputs.build }}" artifacts
           done
 
@@ -193,7 +193,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: source
-          sparse-checkout: src/ThixBill.Core/installer.json
+          sparse-checkout: src/MatBill.Core/installer.json
           sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v4
@@ -214,28 +214,28 @@ jobs:
           set -euo pipefail
           cd artifacts
           sha() { sha256sum "$1" | cut -d' ' -f1; }
-          cat > thixbill-update.json <<JSON
+          cat > matbill-update.json <<JSON
           {
             "version": "${{ needs.version.outputs.version }}",
             "channel": "${{ needs.version.outputs.channel }}",
             "buildNumber": ${{ needs.version.outputs.build }},
-            "setup": "ThixBillSetup.exe",
-            "sha256": "$(sha ThixBillSetup.exe)",
+            "setup": "MatBillSetup.exe",
+            "sha256": "$(sha MatBillSetup.exe)",
             "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "installer": $(cat ../source/src/ThixBill.Core/installer.json),
+            "installer": $(cat ../source/src/MatBill.Core/installer.json),
             "packages": {
-              "win-x64": { "file": "ThixBillSetup.exe", "sha256": "$(sha ThixBillSetup.exe)" },
-              "osx-arm64": { "file": "ThixBill-macOS-arm64.zip", "sha256": "$(sha ThixBill-macOS-arm64.zip)" },
-              "osx-x64": { "file": "ThixBill-macOS-x64.zip", "sha256": "$(sha ThixBill-macOS-x64.zip)" }
+              "win-x64": { "file": "MatBillSetup.exe", "sha256": "$(sha MatBillSetup.exe)" },
+              "osx-arm64": { "file": "MatBill-macOS-arm64.zip", "sha256": "$(sha MatBill-macOS-arm64.zip)" },
+              "osx-x64": { "file": "MatBill-macOS-x64.zip", "sha256": "$(sha MatBill-macOS-x64.zip)" }
             }
           }
           JSON
-          python3 -m json.tool thixbill-update.json
+          python3 -m json.tool matbill-update.json
           ls -l
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ThixBill-${{ needs.version.outputs.version }}
+          name: MatBill-${{ needs.version.outputs.version }}
           path: artifacts/
           retention-days: 30
 
@@ -252,13 +252,13 @@ jobs:
           channel="${{ needs.version.outputs.channel }}"
           version="${{ needs.version.outputs.version }}"
           tag="${channel}-channel"
-          if [ "$channel" = "release" ]; then prerelease=""; title="ThixBill (Release-Kanal)"; else prerelease="--prerelease"; title="ThixBill (Nightly-Kanal)"; fi
+          if [ "$channel" = "release" ]; then prerelease=""; title="MatBill (Release-Kanal)"; else prerelease="--prerelease"; title="MatBill (Nightly-Kanal)"; fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
-              --notes "Neuester Build des Kanals ${channel}. Windows: ThixBillSetup.exe installiert oder aktualisiert MatBill. macOS: ThixBill-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und MatBill in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
+              --notes "Neuester Build des Kanals ${channel}. Windows: MatBillSetup.exe installiert oder aktualisiert MatBill. macOS: MatBill-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und MatBill in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
           fi
-          gh release upload "$tag" artifacts/ThixBillSetup.exe artifacts/ThixBill-macOS-*.zip artifacts/ThixBill-macOS-*.dmg --clobber
-          gh release upload "$tag" artifacts/thixbill-update.json --clobber
+          gh release upload "$tag" artifacts/MatBillSetup.exe artifacts/MatBill-macOS-*.zip artifacts/MatBill-macOS-*.dmg --clobber
+          gh release upload "$tag" artifacts/matbill-update.json --clobber
           gh release edit "$tag" --title "$title – $version"
           echo "Published $version to $tag"
 
@@ -272,9 +272,9 @@ jobs:
           set -euo pipefail
           version="${{ needs.version.outputs.version }}"
           cd artifacts
-          cp ThixBillSetup.exe "ThixBillSetup-${version}.exe"
+          cp MatBillSetup.exe "MatBillSetup-${version}.exe"
           for arch in arm64 x64; do
-            cp "ThixBill-macOS-${arch}.dmg" "ThixBill-${version}-macOS-${arch}.dmg"
+            cp "MatBill-macOS-${arch}.dmg" "MatBill-${version}-macOS-${arch}.dmg"
           done
-          gh release create "v${version}" --target "$GITHUB_SHA" --title "ThixBill ${version}" --generate-notes \
-            "ThixBillSetup-${version}.exe" "ThixBill-${version}-macOS-arm64.dmg" "ThixBill-${version}-macOS-x64.dmg"
+          gh release create "v${version}" --target "$GITHUB_SHA" --title "MatBill ${version}" --generate-notes \
+            "MatBillSetup-${version}.exe" "MatBill-${version}-macOS-arm64.dmg" "MatBill-${version}-macOS-x64.dmg"

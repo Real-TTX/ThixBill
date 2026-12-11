@@ -2,7 +2,7 @@
 
 Guidance for working in this repository. Keep it in sync with the code: update it whenever architecture, interfaces or conventions change.
 
-## What ThixBill is
+## What MatBill is
 
 An **invoicing app** for **Windows and macOS** (desktop app with a window and a tray / menu bar icon) – the desktop sister of MatBill
 (`../MatBill`): invoices, quotes and cancellation invoices with ZUGFeRD / XRechnung, payments, series, expenses with receipts, customers,
@@ -17,14 +17,14 @@ Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desk
 the list of libraries), **QuestPDF** (Community licence, set in `InvoicePdf`'s static constructor), **ZUGFeRD-csharp**, **PdfPig** – the same
 document code as MatBill (`InvoicePdf`, `EInvoice` are ports of MatBill's `Services/InvoicePdf.cs` and `EInvoice.cs`; `Billing/` is a copy of
 MatBill.Core's `Billing`: change both when the arithmetic, the paper or the e-invoice changes). The scaffolding (setup, updates, autostart, tray,
-self test, snapshots, CI) came from ThixPhoto (ThixSync); the app follows MatDesign's rules DESK, TRAY, SETUP.
+self test, snapshots, CI) came from MatPhoto (ThixSync); the app follows MatDesign's rules DESK, TRAY, SETUP.
 
 ## Build / run / test
 
-- `dotnet build ThixBill.slnx` – expected: 0 warnings, 0 errors. On Windows the projects target `net10.0-windows10.0.19041.0`, elsewhere
+- `dotnet build MatBill.slnx` – expected: 0 warnings, 0 errors. On Windows the projects target `net10.0-windows10.0.19041.0`, elsewhere
   `net10.0` (`DesktopTargetFramework` in `Directory.Build.props`).
-- `dotnet test ThixBill.slnx`:
-  - `tests/ThixBill.Tests` (no UI): the format (`FormatTests`: paths and safe names, the counter of a pattern, claims and their release, tax
+- `dotnet test MatBill.slnx`:
+  - `tests/MatBill.Tests` (no UI): the format (`FormatTests`: paths and safe names, the counter of a pattern, claims and their release, tax
     once per rate, series dates, amounts, texts, footer, journals), folder libraries (`LibraryTests`: readable files and the ZUGFeRD PDF read
     back, an issued document never changes, **two computers never give the same number** (40 claims at once), a change of another computer and an
     older save refused, cancelling, payments, quote → invoice, small business, a series making each date once on two computers, receipts renamed
@@ -33,31 +33,31 @@ self test, snapshots, CI) came from ThixPhoto (ThixSync); the app follows MatDes
     no part payments and the 204 of a payment taken back, series never run here, receipts), ThixCloud against `FakeCloud` (`CloudSyncTests`:
     libraries without secrets, a cloud library carried file by file to another device and back, paths from the cloud never leaving the library,
     a removed library), setup/autostart/updates (`PlatformTests`). No internet, no accounts.
-  - `tests/ThixBill.UiTests`: the UI rendered headless (`WindowTests`: first start, an invoice written, previewed, issued and paid in parts,
+  - `tests/MatBill.UiTests`: the UI rendered headless (`WindowTests`: first start, an invoice written, previewed, issued and paid in parts,
     cancelling with a reason, a customer form, receipts becoming expenses, the company page with patterns and the sample paper, the menu with the
     years and the keys, the overview, a read-only library, every page light/dark, About from the version, no colour of its own; every test ends
     with no exception a handler threw on the dispatcher – `TestApp.LateErrors`), `TitleBarTests`, `LibrarySignInTests` (the MatBill form signs in
     in the browser: code card, MatBill's page opened, the key taken; „In MatBill öffnen“ of the list and the form opens MatBill's web UI), `OpenInMatBillTests` (the item pages of a MatBill
-    library against `FakeMatBill`, linked from ThixBill.Tests: a customer and an invoice open `/Open/<kind>/<id>`; none for a new item or a folder library).
+    library against `FakeMatBill`, linked from MatBill.Tests: a customer and an invoice open `/Open/<kind>/<id>`; none for a new item or a folder library).
   Tests never touch real data, the Keychain, the registry or LaunchAgents (`TestData`). `SampleLibrary` (Core) makes "Nordlicht Design"
   through the services (company, four customers, four products, invoices paid/open/overdue/cancelled, quotes, a draft, a series, expenses):
   tests, self test and snapshots use it.
-- **Snapshots:** `dotnet run --project src/ThixBill -- --snapshot docs/images` draws every window headless (light, dark) from the sample
+- **Snapshots:** `dotnet run --project src/MatBill -- --snapshot docs/images` draws every window headless (light, dark) from the sample
   library with pinned clock 12.11.2026 14:32, version 1.0.0, computer ANNA-PC. A new page: add it to `Snapshot.cs` (`ThemedPictures`).
-- `ThixBill.exe --self-test <report>` checks the published (trimmed) program (JSON, SQLite, the sample library, QuestPDF, ZUGFeRD read back with
+- `MatBill.exe --self-test <report>` checks the published (trimmed) program (JSON, SQLite, the sample library, QuestPDF, ZUGFeRD read back with
   PdfPig, XRechnung, the export ZIP, token store, shortcuts, every window); CI runs it after every Windows publish.
-- **The MatCloud contract** (`src/ThixBill.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
-  `node ../MatCloud/tools/contract-copy.js src/ThixBill.Core`. Collections: `libraries`, `files`.
-- **MatDesktop** (`src/ThixBill/MatDesktop/`) is a COPY from MatDesign: never edit it here (the sidebar is our own `Controls/BillSidebar`).
-- Icons: `cd tools && npm install && node logo.js && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixBill/Assets`
+- **The MatCloud contract** (`src/MatBill.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
+  `node ../MatCloud/tools/contract-copy.js src/MatBill.Core`. Collections: `libraries`, `files`.
+- **MatDesktop** (`src/MatBill/MatDesktop/`) is a COPY from MatDesign: never edit it here (the sidebar is our own `Controls/BillSidebar`).
+- Icons: `cd tools && npm install && node logo.js && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/MatBill/Assets`
   (accent `#1E3A8A`, a deeper navy than MatBill's blue). render-icons.js uses Playwright's headless shell, never Edge with a fresh profile.
-- `THIXBILL_DATA_DIR=<folder>` runs an own instance with its own data (and its own device id: a second "computer").
-- `scripts/package-macos.sh` builds `ThixBill.app`, the update zip and the dmg.
+- `MATBILL_DATA_DIR=<folder>` runs an own instance with its own data (and its own device id: a second "computer").
+- `scripts/package-macos.sh` builds `MatBill.app`, the update zip and the dmg.
 
 ## Map
 
 ```
-src/ThixBill.Core      (no UI) models, business layer (static classes), library format, documents, sources, infrastructure, native code
+src/MatBill.Core      (no UI) models, business layer (static classes), library format, documents, sources, infrastructure, native code
   MatCloud/            COPY of MatCloud's contract (CloudApps.Bill, general sync, sign-in, CloudHandoff)
   Models/              Billing (IBillRecord with Id/Revision/UpdatedAt/UpdatedBy, Customer, Product, Recipient, DocumentLine, BillDocument with
                        DocumentType Invoice/Cancellation/Quote and DocumentStatus, Payment, RecurringInvoice, Expense), Company (Firma.json), Library
@@ -73,7 +73,7 @@ src/ThixBill.Core      (no UI) models, business layer (static classes), library 
                        HistoryOf), FolderSource (folder, share, cloud folder: files named after their content, moved with PDF and receipts when the name
                        changes, a save over another revision refused, a journal line per change, numbers by claim), MatBillClient + MatBillSource (the
                        app API; the change feed with a cursor; German messages of MatBill's codes; a DELETE answers 204)
-  Infrastructure/      LibraryIndex (records with path and file stamp in memory + index.json per library on this computer), AppStore (thixbill.db:
+  Infrastructure/      LibraryIndex (records with path and file stamp in memory + index.json per library on this computer), AppStore (matbill.db:
                        the libraries with their protected secrets and sync state), AppPaths, AppInfo, AppClock (Today is a DateOnly), SettingsStore,
                        TokenStore (DPAPI / Keychain), CloudClient, Log, ProblemReports
   Platform/            NetworkShares (SMB connect on Windows, mount on macOS), StorageException, FileSystemActions, Windows/, Mac/
@@ -86,7 +86,7 @@ src/ThixBill.Core      (no UI) models, business layer (static classes), library 
                        receipts), CompanyService (Firma.json, logo, SamplePagesAsync), ReportService (OverviewOf, ExportYearAsync, CSVs), SampleLibrary,
                        CloudSyncService + CloudSyncItems (libraries) + CloudLibraryMirror (files of cloud libraries), AccessPolicy, SettingsService,
                        UpdateService, AutostartService, InstallService, InstallerOptions, MacAppBundle, Database, Format
-src/ThixBill           the app (Avalonia): App (start, single instance, setup, tray; series and cloud files events), MainWindow (title bar with the
+src/MatBill           the app (Avalonia): App (start, single instance, setup, tray; series and cloud files events), MainWindow (title bar with the
                        library chooser, BillSidebar, page host with history), Pages/ (OverviewPage, DocumentsPage + DocumentForm (draft in tabs Dokument,
                        Texte, Vorschau, Verlauf; issued: Dokument, Zahlungen, Verlauf; one action row whose buttons show by state), RecurringPage + Form,
                        ExpensesPage + Form (drop files), CustomersPage + Form, ProductsPage + Form, ExportPage, CompanyPage (tabs, sample paper),
@@ -95,7 +95,7 @@ src/ThixBill           the app (Avalonia): App (start, single instance, setup, t
                        totals), PaperView (the pages of a PDF as pictures), BillCells (money, dates, state pills), PageActions (run with the message at
                        its field), PageFrame, EntryList, DataTable, ListToolbar, Pager, ActionBar, FormFields, StatePill/StatTile, …), Dialogs/
                        (ChooseDialog, ConfirmDialog, AskTextDialog, FilePicker, FolderPicker), Tray/, Setup/, SelfTest, Snapshot
-tests/                 ThixBill.Tests (FakeCloud, FakeMatBill), ThixBill.UiTests
+tests/                 MatBill.Tests (FakeCloud, FakeMatBill), MatBill.UiTests
 docs/                  FORMAT.md, MATBILL-API.md, images/ (snapshots)
 ```
 

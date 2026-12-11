@@ -1,34 +1,34 @@
 # MatBill as a library: the app API
 
-ThixBill opens a **MatBill** server as a library: the documents stay in MatBill (one place where numbers are given), ThixBill lists, edits,
+MatBill opens a **MatBill** server as a library: the documents stay in MatBill (one place where numbers are given), MatBill lists, edits,
 issues and cancels them through this API. It is MatBill's API for apps (`/api/app/v1`), next to the invoice requests of other programs
-(`/api/v1`, MatBill `docs/API.md`). The JSON shapes are **ThixBill's library format** (docs/FORMAT.md, camelCase, enums as strings), so a
-record from MatBill and one from a folder library are the same thing for ThixBill.
+(`/api/v1`, MatBill `docs/API.md`). The JSON shapes are **MatBill's library format** (docs/FORMAT.md, camelCase, enums as strings), so a
+record from MatBill and one from a folder library are the same thing for MatBill.
 
 ## Access
 
-Each computer **signs in in the browser** – nobody copies a key (like ThixPhoto and ThixPaper):
+Each computer **signs in in the browser** – nobody copies a key (like MatPhoto and MatPaper):
 
-1. ThixBill's library form (MatBill, „Im Browser anmelden“) calls `POST /api/app/v1/device/start` without a key:
-   `{ "client": "thixbill", "deviceName": "ANNA-PC" }` → `{ "deviceCode", "userCode": "WXYZ-1234", "verificationUrl", "interval", "expiresIn" }`.
-   A MatBill from before the sign-in answers 401/404 – ThixBill says it needs an update.
-2. ThixBill shows the `userCode` and opens `verificationUrl` (MatBill `/Admin/Api/Link?code=…`); an **administrator** of MatBill, signed in as
+1. MatBill's library form (MatBill, „Im Browser anmelden“) calls `POST /api/app/v1/device/start` without a key:
+   `{ "client": "matbill", "deviceName": "ANNA-PC" }` → `{ "deviceCode", "userCode": "WXYZ-1234", "verificationUrl", "interval", "expiresIn" }`.
+   A MatBill from before the sign-in answers 401/404 – MatBill says it needs an update.
+2. MatBill shows the `userCode` and opens `verificationUrl` (MatBill `/Admin/Api/Link?code=…`); an **administrator** of MatBill, signed in as
    always, compares the code and allows (or denies) this computer.
-3. Meanwhile ThixBill polls `POST /api/app/v1/device/poll` `{ "deviceCode" }` every `interval` seconds: `428 authorization_pending` while waiting,
+3. Meanwhile MatBill polls `POST /api/app/v1/device/poll` `{ "deviceCode" }` every `interval` seconds: `428 authorization_pending` while waiting,
    `200 { "token": "mbk_…", "accountName" }` once, `400 access_denied` / `400 expired_token` when denied, expired or fetched already.
 
-The key is a normal API client of MatBill (*Einstellungen › API*, named „ThixBill · ANNA-PC“) with only the right **„Darf wie ein Programm alles
-lesen und ändern (ThixBill)“** (`CanUseApp`); signing in the same computer again replaces its old key, revoking it there disconnects the computer.
-ThixBill keeps the key protected on that computer (DPAPI / Keychain), never in the cloud; a library made with a hand-copied key keeps working.
+The key is a normal API client of MatBill (*Einstellungen › API*, named „MatBill · ANNA-PC“) with only the right **„Darf wie ein Programm alles
+lesen und ändern (MatBill)“** (`CanUseApp`); signing in the same computer again replaces its old key, revoking it there disconnects the computer.
+MatBill keeps the key protected on that computer (DPAPI / Keychain), never in the cloud; a library made with a hand-copied key keeps working.
 Every call: `Authorization: Bearer mbk_…`. A key without the right answers `403 app_not_allowed`. Errors are JSON as in `/api/v1`:
 `{ "error": "<code>", "message": "<sentence>" }`. The rate limit of `/api/v1` applies (120 calls a minute per address).
 
-Every change through this API is done **as the client** ("API: ThixBill auf ANNA-PC") and goes to MatBill's activity log.
+Every change through this API is done **as the client** ("API: MatBill auf ANNA-PC") and goes to MatBill's activity log.
 
 ## Identities and revisions
 
 - Every record has a GUID `id` (MatBill column `AppId`, unique, made for every existing row by the migration). A client may choose the id of a new
-  record (`PUT` of an unknown id creates it), so ThixBill can save offline-made records without a second round trip.
+  record (`PUT` of an unknown id creates it), so MatBill can save offline-made records without a second round trip.
 - `revision` is a number that grows with every change of the record (MatBill: the ticks of `UpdatedDate`). A `PUT` carries the revision it
   started from; another one answers **`409 conflict`** with the record as it is now in `current` – nothing is saved.
 - Numbers (customer, invoice, quote) are always given by MatBill; a number sent by the client is ignored.
@@ -37,8 +37,8 @@ Every change through this API is done **as the client** ("API: ThixBill auf ANNA
 
 | Call | Answer |
 |---|---|
-| `GET /info` | `{ "server": "MatBill", "version": "0.1.123", "client": "ThixBill", "smallBusiness": false }` |
-| `GET /company` | the company in ThixBill's `Company` shape (Firma.json), read only |
+| `GET /info` | `{ "server": "MatBill", "version": "0.1.123", "client": "MatBill", "smallBusiness": false }` |
+| `GET /company` | the company in MatBill's `Company` shape (Firma.json), read only |
 | `GET /company/logo` | the logo (`image/png`, `image/svg+xml` …) or `404` |
 | `GET /changes?since=<cursor>` | everything changed after the cursor (empty: everything) – see below |
 | `PUT /customers/{id}` | create or change a customer → the customer as saved |
@@ -54,7 +54,7 @@ Every change through this API is done **as the client** ("API: ThixBill auf ANNA
 | `POST /documents/{id}/invoice` | a draft invoice made from a quote (once; the quote becomes `Invoiced`) → the invoice |
 | `POST /documents/{id}/sent` | notes that it was sent → the document |
 | `GET /documents/{id}/pdf` | the stored PDF of an issued document; for a draft a preview with the stamp ENTWURF |
-| `PUT /recurring/{id}` · `DELETE /recurring/{id}` | the template of a series (MatBill runs the series itself, ThixBill never does) |
+| `PUT /recurring/{id}` · `DELETE /recurring/{id}` | the template of a series (MatBill runs the series itself, MatBill never does) |
 | `PUT /expenses/{id}` · `DELETE /expenses/{id}` | expenses |
 | `POST /expenses/{id}/receipts` (multipart `file`) | adds a receipt file → the expense (its `receipts` names the files) |
 | `GET /expenses/{id}/receipts/{name}` | the file of a receipt |
@@ -75,13 +75,13 @@ Every change through this API is done **as the client** ("API: ThixBill auf ANNA
 }
 ```
 
-Without `since` (or with a cursor the server no longer knows: `full: true`) it is the whole library; ThixBill replaces its index then. ThixBill
+Without `since` (or with a cursor the server no longer knows: `full: true`) it is the whole library; MatBill replaces its index then. MatBill
 asks every few seconds while the library is open. At most 2000 records per answer; `hasMore: true` asks again with the new cursor (records saved at
 the same moment as the last one all come along, so an answer can hold a few more). `deleted` names soft-deleted records and test invoices MatBill
 deleted for good; `kind` is `Customer`, `Product`, `Document`, `Recurring` or `Expense`.
 
 As built in MatBill: the cursor (the ticks of a time) stays **30 seconds behind MatBill's clock**, so that a save that committed late is not lost.
-What changed within the last 30 seconds therefore comes again with the **same `revision`**: ThixBill takes a record whose revision it has as no
+What changed within the last 30 seconds therefore comes again with the **same `revision`**: MatBill takes a record whose revision it has as no
 change. A cursor that is not a number or lies in the future is not known: `full: true`.
 
 A `DELETE` answers `204`. Codes besides those above: `400 invalid_json`, `401 invalid_key`, `404 not_found`, `409 deleted` (a `PUT` of an id whose
@@ -102,7 +102,7 @@ record was deleted in MatBill – an id is never used again), `409 in_use`, `409
 
 ## What MatBill cannot do (deviations, as built)
 
-These fields are not kept by MatBill: it answers them as written here and ignores what ThixBill sends (MatBill `docs/APP-API.md` has the same list).
+These fields are not kept by MatBill: it answers them as written here and ignores what MatBill sends (MatBill `docs/APP-API.md` has the same list).
 
 | Field | MatBill |
 |---|---|
@@ -132,7 +132,7 @@ The detail pages of invoices, cancellation invoices, quotes, customers, products
 here) and redirects to the edit page after MatBill's normal sign-in (MatBill `docs/APP-API.md`, "Opening a record in the web interface").
 `LibraryService.WebUrlOf(item)` (the open library) / `WebUrlOf(library, item)` = `<server>/Open/<kind>/<id>`, `MatBillKindOf`:
 
-| ThixBill | `kind` |
+| MatBill | `kind` |
 |---|---|
 | `BillDocument` of type `Invoice` or `Cancellation` | `invoice` |
 | `BillDocument` of type `Quote` | `quote` |

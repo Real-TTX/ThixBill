@@ -1,6 +1,6 @@
 # The library format
 
-A ThixBill library is a folder anyone can read without ThixBill: every record is a JSON file named after what it is, the PDF of an issued document lies
+A MatBill library is a folder anyone can read without MatBill: every record is a JSON file named after what it is, the PDF of an issued document lies
 beside it, the receipts of an expense beside the expense. There is **no database in the library** – the index each computer keeps
 (`index.json` in its own data folder) is a cache made again from the files at any time. Several computers open the same folder (a NAS share) at once.
 
@@ -30,7 +30,7 @@ customer renamed, an expense with another date, a draft that is issued move to t
 ## The records
 
 All files are UTF-8 JSON, indented, camelCase, enums as their names (`"status": "Open"`), dates as `yyyy-MM-dd`, money as numbers (`297.5`).
-Unknown properties are ignored when read. The shapes are `src/ThixBill.Core/Models/Billing.cs` and `Company.cs`; MatBill's app API speaks the same
+Unknown properties are ignored when read. The shapes are `src/MatBill.Core/Models/Billing.cs` and `Company.cs`; MatBill's app API speaks the same
 JSON (docs/MATBILL-API.md).
 
 Every record has `id` (GUID), `revision` (raised by every save), `updatedAt` and `updatedBy` (the computer). A save carries the revision it started
@@ -84,4 +84,4 @@ sends nothing – above all no deletions. What this computer sent or took is in 
 
 ## Versions
 
-`.thixbill/library.json` has `formatVersion` (1). A ThixBill that finds a higher one opens the library read only.
+`.thixbill/library.json` has `formatVersion` (1). A MatBill that finds a higher one opens the library read only.
