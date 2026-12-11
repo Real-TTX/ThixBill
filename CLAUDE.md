@@ -48,7 +48,9 @@ self test, snapshots, CI) came from MatPhoto (ThixSync); the app follows MatDesi
   PdfPig, XRechnung, the export ZIP, token store, shortcuts, every window); CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/MatBill.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
   `node ../MatCloud/tools/contract-copy.js src/MatBill.Core`. Collections: `libraries`, `files`.
-- **MatDesktop** (`src/MatBill/MatDesktop/`) is a COPY from MatDesign: never edit it here (the sidebar is our own `Controls/BillSidebar`).
+- **MatDesktop** (`src/MatBill/MatDesktop/`) is a COPY from MatDesign (0.5.1): never edit it here (the sidebar is our own `Controls/BillSidebar`).
+  The menu of the program on macOS is MatDesktop's (`MatAppMenu.Install` in `App.Initialize`; no `UseMatAppMenu()`: the program's own
+  `MacOSPlatformOptions` set `DisableDefaultApplicationMenuItems`, which the menu reads): "Über MatBill" opens the main window on About, "Einstellungen …" (⌘,) on the settings, "MatBill beenden" (⌘Q) ends it like the tray's "Beenden".
 - Icons: `cd tools && npm install && node logo.js && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/MatBill/Assets`
   (accent `#1E3A8A`, a deeper navy than MatBill's blue). render-icons.js uses Playwright's headless shell, never Edge with a fresh profile.
 - `MATBILL_DATA_DIR=<folder>` runs an own instance with its own data (and its own device id: a second "computer").
