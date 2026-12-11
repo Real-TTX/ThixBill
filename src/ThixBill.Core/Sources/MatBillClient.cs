@@ -104,7 +104,7 @@ internal sealed class MatBillClient : IDisposable
 
         var start = await ReadAsync<MatBillDeviceStart>(response, cancellationToken);
         return string.IsNullOrEmpty(start.DeviceCode) || string.IsNullOrEmpty(start.VerificationUrl)
-            ? throw new StorageException(StorageErrorKind.Unknown, "MatBill hat etwas geantwortet, das ThixBill nicht lesen kann (ist es wirklich MatBill?).")
+            ? throw new StorageException(StorageErrorKind.Unknown, "Der Server hat etwas geantwortet, das diese App nicht lesen kann (ist es wirklich ein MatBill-Server?).")
             : start;
     }
 
@@ -196,7 +196,7 @@ internal sealed class MatBillClient : IDisposable
         }
         catch (JsonException ex)
         {
-            throw new StorageException(StorageErrorKind.Unknown, "MatBill hat etwas geantwortet, das ThixBill nicht lesen kann (ist es wirklich MatBill?).", ex);
+            throw new StorageException(StorageErrorKind.Unknown, "Der Server hat etwas geantwortet, das diese App nicht lesen kann (ist es wirklich ein MatBill-Server?).", ex);
         }
     }
 

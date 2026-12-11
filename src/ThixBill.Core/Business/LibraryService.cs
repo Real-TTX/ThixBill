@@ -166,7 +166,7 @@ public static class LibraryService
                 AccessPolicy.EnsureCloudAllowed();
                 if (!CloudSyncService.IsConnected)
                 {
-                    throw new BusinessException("Verbinde ThixBill zuerst mit der ThixCloud (Einstellungen › ThixCloud).", nameof(LibraryInput.Kind));
+                    throw new BusinessException("Verbinde MatBill zuerst mit der ThixCloud (Einstellungen › ThixCloud).", nameof(LibraryInput.Kind));
                 }
 
                 folder = folder.Length == 0 ? existing?.FolderPath ?? DefaultCloudFolder(name) : folder;

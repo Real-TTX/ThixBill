@@ -7,7 +7,7 @@
   <Border Background="{DynamicResource Mat.Surface}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="36,28" MaxWidth="680" HorizontalAlignment="Left" Spacing="18">
-        <TextBlock Text="Über ThixBill" Theme="{StaticResource MatText.PageTitle}" />
+        <TextBlock Text="Über MatBill" Theme="{StaticResource MatText.PageTitle}" />
         <!-- What the window did meanwhile (a record saved in a form opened from here) -->
         <controls:InfoBar x:Name="PageMessage" Margin="0" />
         <Border Theme="{StaticResource MatCard}" Padding="24">
@@ -16,9 +16,10 @@
               <Image Source="/Assets/logo-256.png" Width="88" Height="88" RenderOptions.BitmapInterpolationMode="HighQuality" />
               <StackPanel VerticalAlignment="Center" Spacing="4">
                 <TextBlock FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="SemiBold">
-                  <Run Text="Thix" /><Run Text="Bill" Foreground="{DynamicResource Mat.AccentText}" />
+                  <Run Text="Mat" /><Run Text="Bill" Foreground="{DynamicResource Mat.AccentText}" />
                 </TextBlock>
-                <TextBlock Text="Rechnungen, Angebote und Ausgaben – für Windows und macOS" Theme="{StaticResource MatText.Muted}" />
+                <TextBlock Text="MatBill Desktop – für Windows und macOS" FontWeight="SemiBold" />
+                <TextBlock Text="Rechnungen, Angebote und Ausgaben" Theme="{StaticResource MatText.Muted}" />
                 <SelectableTextBlock x:Name="VersionText" FontSize="{DynamicResource Mat.FontSizeSm}" />
               </StackPanel>
             </StackPanel>
@@ -36,7 +37,7 @@
               </Grid>
             </Border>
             <TextBlock TextWrapping="Wrap" LineHeight="21"
-                       Text="ThixBill schreibt Rechnungen, Angebote und Stornorechnungen (mit E-Rechnung nach ZUGFeRD und XRechnung), führt Serien, Zahlungen und Ausgaben mit Belegen – ohne Datenbank, die nur ein Computer lesen kann: Jede Rechnung ist eine lesbare JSON-Datei mit ihrem PDF daneben, sortiert nach Jahren. Eine Bibliothek kann ein Ordner auf diesem Computer sein, eine Freigabe auf der NAS (mehrere Computer sehen dieselbe Ablage), eine Cloud-Bibliothek, die die ThixCloud auf allen Geräten gleich hält, oder MatBill." />
+                       Text="MatBill Desktop ist MatBill für Windows und macOS: Es schreibt Rechnungen, Angebote und Stornorechnungen (mit E-Rechnung nach ZUGFeRD und XRechnung), führt Serien, Zahlungen und Ausgaben mit Belegen – ohne Datenbank, die nur ein Computer lesen kann: Jede Rechnung ist eine lesbare JSON-Datei mit ihrem PDF daneben, sortiert nach Jahren. Eine Bibliothek kann ein Ordner auf diesem Computer sein, eine Freigabe auf der NAS (mehrere Computer sehen dieselbe Ablage), eine Cloud-Bibliothek, die die ThixCloud auf allen Geräten gleich hält, oder ein MatBill-Server." />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
               <TextBlock Text="Kanal" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Column="1" x:Name="ChannelText" Margin="0,3" />

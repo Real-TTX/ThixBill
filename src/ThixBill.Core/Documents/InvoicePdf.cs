@@ -2,6 +2,7 @@ using System.Text;
 using ThixBill.Core.Models;
 using ThixBill.Core.Sources;
 using ThixBill.Core.Billing;
+using ThixBill.Core.Infrastructure;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -127,7 +128,7 @@ public static partial class InvoicePdf
 
             page.Footer().Element(c => Footer(c, company, accent));
         }))
-        .WithMetadata(new DocumentMetadata { Title = $"{doc.Title} {doc.Number}".Trim(), Author = company.Name, Subject = doc.Title, Creator = "ThixBill", Language = "de-DE" })
+        .WithMetadata(new DocumentMetadata { Title = $"{doc.Title} {doc.Number}".Trim(), Author = company.Name, Subject = doc.Title, Creator = AppInfo.DisplayName, Language = "de-DE" })
         .WithSettings(pdfA ? new DocumentSettings { PDFA_Conformance = PDFA_Conformance.PDFA_3B } : new DocumentSettings());
     }
 

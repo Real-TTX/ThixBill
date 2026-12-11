@@ -3,7 +3,7 @@
                xmlns:mat="using:MatDesktop"
                xmlns:controls="using:ThixBill.Controls"
                x:Class="ThixBill.MainWindow"
-               Title="ThixBill" Width="1320" Height="860" MinWidth="960" MinHeight="600"
+               Title="MatBill" Width="1320" Height="860" MinWidth="960" MinHeight="600"
                WindowStartupLocation="CenterScreen">
   <!--
     The one window of ThixBill in MatDesktop's chrome: the title bar (logo and word mark, in the middle the open library with its state, the caption buttons on
@@ -11,10 +11,10 @@
     state of the library and the cloud, the version = About and the fold to a rail) and the page.
   -->
   <Grid RowDefinitions="Auto,*">
-    <mat:MatTitleBar x:Name="TitleBar" AppName="ThixBill">
+    <mat:MatTitleBar x:Name="TitleBar" AppName="MatBill">
       <mat:MatTitleBar.WordMark>
         <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource Mat.FontSizeXl}" FontWeight="SemiBold">
-          <Run Text="Thix" /><Run Text="Bill" Foreground="{DynamicResource Mat.AccentText}" />
+          <Run Text="Mat" /><Run Text="Bill" Foreground="{DynamicResource Mat.AccentText}" />
         </TextBlock>
       </mat:MatTitleBar.WordMark>
       <mat:MatTitleBar.Center>

@@ -80,14 +80,14 @@ internal static class ThixBillSetup
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note("Ein laufendes ThixBill wird beendet und danach wieder gestartet. Bibliotheken und Einstellungen bleiben erhalten.")),
+                MatSetupStep.Welcome(string.Empty, Note("Ein laufendes MatBill wird beendet und danach wieder gestartet. Bibliotheken und Einstellungen bleiben erhalten.")),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to. The folder on a line of its own: wrapped
                 // inside a sentence the path breaks after "C:".
                 MatSetupStep.Welcome(
-                    "ThixBill schreibt Rechnungen und Angebote und verwaltet deine Ausgaben – auf diesem Computer, in der ThixCloud, auf der NAS (mehrere Computer sehen dieselbe Ablage) oder in MatBill. Alles liegt als lesbare Dateien: JSON, PDF, Belege.",
+                    "MatBill schreibt Rechnungen und Angebote und verwaltet deine Ausgaben – auf diesem Computer, in der ThixCloud, auf der NAS (mehrere Computer sehen dieselbe Ablage) oder auf deinem MatBill-Server. Alles liegt als lesbare Dateien: JSON, PDF, Belege.",
                     Note($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
                 MatSetupStep.WithOptions(null, [.. Options()]),
             ],
@@ -95,9 +95,9 @@ internal static class ThixBillSetup
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"ThixBill {AppInfo.Version} ist installiert. Öffne es über das Startmenü oder das Symbol im Infobereich.");
+            : MatSetupStep.Finish($"{AppInfo.DisplayName} {AppInfo.Version} ist installiert. Öffne es über das Startmenü oder das Symbol im Infobereich.");
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
-        var window = new MatSetupWindow(new MatSetup(AppInfo.ProductName, version, AppInfo.Channel, mode, steps, work)
+        var window = new MatSetupWindow(new MatSetup(AppInfo.DisplayName, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = Ui.Logo,
             WordMark = WordMark(),
@@ -128,7 +128,7 @@ internal static class ThixBillSetup
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates("Neue Versionen ohne Rückfrage, ThixBill startet danach neu") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates("Neue Versionen ohne Rückfrage, MatBill startet danach neu") with { IsOn = updates.Default };
         }
 
         // ThixBill opens no files: installer.json offers no file types, so there is no switch for them.
@@ -140,13 +140,13 @@ internal static class ThixBillSetup
         options.TryGetValue("autostart", out var autostart) ? autostart : null,
         options.TryGetValue("updates", out var updates) ? updates : null);
 
-    /// <summary>The word mark of the title bar ("Thix" and "Bill" in the accent text) for the header of the setup.</summary>
+    /// <summary>The word mark of the title bar ("Mat" and "Bill" in the accent text) for the header of the setup.</summary>
     private static TextBlock WordMark()
     {
         var mark = new TextBlock { FontSize = MatTokens.Type.Fs2xl, FontWeight = Avalonia.Media.FontWeight.SemiBold };
         var accent = new Run("Bill");
         accent.Bind(TextElement.ForegroundProperty, mark.GetResourceObservable("Mat.AccentText"));
-        mark.Inlines = [new Run("Thix"), accent];
+        mark.Inlines = [new Run("Mat"), accent];
         return mark;
     }
 

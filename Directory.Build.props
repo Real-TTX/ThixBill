@@ -8,7 +8,7 @@
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Company>Matthias Schmoldt</Company>
-    <Product>ThixBill</Product>
+    <Product>MatBill</Product>
     <Authors>Matthias Schmoldt</Authors>
     <Copyright>© Matthias Schmoldt</Copyright>
     <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
@@ -59,7 +59,7 @@
   <ItemGroup>
     <AssemblyMetadata Include="ThixBillChannel" Value="$(Channel)" />
     <AssemblyMetadata Include="ThixBillBuildNumber" Value="$(BuildNumber)" />
-    <AssemblyMetadata Include="ThixBillRepository" Value="Real-TTX/ThixBill" />
+    <AssemblyMetadata Include="ThixBillRepository" Value="Real-TTX/MatBillDesktop" />
   </ItemGroup>
 
 </Project>

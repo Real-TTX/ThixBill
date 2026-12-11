@@ -27,7 +27,7 @@ public sealed class LibraryForm : UserControl
         new CardChoice("cloud", "cloud", "ThixCloud", "Ein Ordner auf diesem Computer, den die ThixCloud auf all deinen Geräten gleich hält – auch offline."),
         new CardChoice("folder", "hard-drive", "Ordner", "Ein Ordner auf diesem Computer oder einem Laufwerk, nur hier."),
         new CardChoice("share", "network", "Netzwerkfreigabe", "Eine Freigabe auf der NAS (SMB) – mehrere Computer öffnen sie zugleich."),
-        new CardChoice("matbill", "server", "MatBill", "Die Rechnungen deines MatBill-Servers – ThixBill arbeitet über dessen API."),
+        new CardChoice("matbill", "server", "MatBill", "Die Rechnungen deines MatBill-Servers – MatBill Desktop arbeitet über dessen API."),
     ]);
     private readonly StackPanel _folderPart = new();
     private readonly StackPanel _sharePart = new();
@@ -78,20 +78,20 @@ public sealed class LibraryForm : UserControl
             Spacing = 4,
             Children =
             {
-                _fields.Add(nameof(LibraryInput.Name), "Name", _name, "So heißt die Bibliothek in ThixBill, z. B. „Büro“.", _generalTab),
+                _fields.Add(nameof(LibraryInput.Name), "Name", _name, "So heißt die Bibliothek in dieser App, z. B. „Büro“.", _generalTab),
                 _fields.Add(nameof(LibraryInput.Kind), "Art", _kind, tab: _generalTab),
             },
         };
 
         _folderField = _fields.Add(nameof(LibraryInput.FolderPath), "Ordner", new DockPanel { Children = { Ui.Docked(browse, Dock.Right), _folder } },
-            "Hier legt ThixBill lesbare Ordner an: Rechnungen, Angebote, Ausgaben, Kunden, Artikel – und .thixbill für das Änderungsprotokoll.", _connectionTab);
+            "Hier legt MatBill lesbare Ordner an: Rechnungen, Angebote, Ausgaben, Kunden, Artikel – und .thixbill für das Änderungsprotokoll.", _connectionTab);
         _folderPart.Children.Add(_folderField);
         _sharePart.Children.Add(_fields.Add(nameof(LibraryInput.ShareAddress), "Freigabe", _share,
             "Jeder Computer mit derselben Freigabe sieht dieselbe Bibliothek. Eine Datenbank liegt dort nicht – nur lesbare Dateien.", _connectionTab));
         _sharePart.Children.Add(FormFields.Pair(
             _fields.Add(nameof(LibraryInput.UserName), "Benutzername", _userName, "Leer: die Anmeldung von Windows bzw. macOS.", _connectionTab),
             _fields.Add(nameof(LibraryInput.Password), "Passwort", _password, "Bleibt auf diesem Computer (verschlüsselt), nie in der Cloud.", _connectionTab)));
-        var codeHint = new TextBlock { Text = "Bestätige diesen Code im Browser. ThixBill verbindet sich, sobald du dort „Erlauben“ gewählt hast.", TextWrapping = TextWrapping.Wrap }
+        var codeHint = new TextBlock { Text = "Bestätige diesen Code im Browser. Die App verbindet sich, sobald du dort „Erlauben“ gewählt hast.", TextWrapping = TextWrapping.Wrap }
             .Themed("MatText.Muted");
         var cancelSignIn = Ui.Button("x", "Abbrechen");
         cancelSignIn.Click += (_, _) => _signingIn?.Cancel();
@@ -116,7 +116,7 @@ public sealed class LibraryForm : UserControl
         _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ServerUrl), "Adresse von MatBill", _serverUrl, tab: _connectionTab));
         _matBillPart.Children.Add(_fields.Add(nameof(LibraryInput.ApiKey), "Anmeldung",
             new DockPanel { Children = { Ui.Docked(_signIn, Dock.Left), Ui.Docked(_openInMatBill, Dock.Left), _account } },
-            "ThixBill öffnet MatBill im Browser; dort erlaubst du diesen Computer (als Administrator). Er bekommt einen eigenen Schlüssel, der verschlüsselt auf diesem Computer bleibt, nie in der Cloud. " +
+            "Die App öffnet MatBill im Browser; dort erlaubst du diesen Computer (als Administrator). Er bekommt einen eigenen Schlüssel, der verschlüsselt auf diesem Computer bleibt, nie in der Cloud. " +
             "In MatBill unter Einstellungen › API trennst du ihn wieder.", _connectionTab));
         _matBillPart.Children.Add(_codeCard);
         _connectionTab.Content = new StackPanel { Spacing = 4, Children = { _folderPart, _sharePart, _matBillPart } };
@@ -189,7 +189,7 @@ public sealed class LibraryForm : UserControl
     };
 
     internal static Task<bool> ConfirmDeleteAsync(Control owner, Library library) => ConfirmDialog.AskAsync(Ui.WindowOf(owner), $"„{library.Name}“ entfernen?",
-        "ThixBill vergisst die Bibliothek auf diesem Computer (mit der Cloud auf allen). Rechnungen, PDFs und Belege bleiben, wo sie sind – du kannst sie jederzeit wieder als Bibliothek anlegen.",
+        "Diese App vergisst die Bibliothek auf diesem Computer (mit der Cloud auf allen). Rechnungen, PDFs und Belege bleiben, wo sie sind – du kannst sie jederzeit wieder als Bibliothek anlegen.",
         "Entfernen", isDestructive: true);
 
     public void Load(Guid? id)
@@ -249,10 +249,10 @@ public sealed class LibraryForm : UserControl
         _matBillPart.IsVisible = Kind == LibraryKind.MatBill;
         _folderField.Hint = Kind == LibraryKind.Cloud
             ? "Leer: Dokumente/ThixBill/<Name>. Hier liegt die lesbare Kopie; die ThixCloud gleicht sie mit deinen anderen Geräten ab."
-            : "Hier legt ThixBill lesbare Ordner an: Rechnungen, Angebote, Ausgaben, Kunden, Artikel – und .thixbill für das Änderungsprotokoll.";
+            : "Hier legt MatBill lesbare Ordner an: Rechnungen, Angebote, Ausgaben, Kunden, Artikel – und .thixbill für das Änderungsprotokoll.";
         if (Kind == LibraryKind.Cloud && !CloudSyncService.IsConnected)
         {
-            _frame.Message.Show("Für eine Cloud-Bibliothek verbinde ThixBill zuerst mit der ThixCloud (Einstellungen › ThixCloud).", InfoSeverity.Warning);
+            _frame.Message.Show("Für eine Cloud-Bibliothek verbinde MatBill zuerst mit der ThixCloud (Einstellungen › ThixCloud).", InfoSeverity.Warning);
         }
         else if (Kind == LibraryKind.MatBill && !AccessPolicy.IsLibraryKindAllowed(LibraryKind.MatBill))
         {

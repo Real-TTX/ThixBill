@@ -255,7 +255,7 @@ jobs:
           if [ "$channel" = "release" ]; then prerelease=""; title="ThixBill (Release-Kanal)"; else prerelease="--prerelease"; title="ThixBill (Nightly-Kanal)"; fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
-              --notes "Neuester Build des Kanals ${channel}. Windows: ThixBillSetup.exe installiert oder aktualisiert ThixBill. macOS: ThixBill-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und ThixBill in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
+              --notes "Neuester Build des Kanals ${channel}. Windows: ThixBillSetup.exe installiert oder aktualisiert MatBill. macOS: ThixBill-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und MatBill in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
           fi
           gh release upload "$tag" artifacts/ThixBillSetup.exe artifacts/ThixBill-macOS-*.zip artifacts/ThixBill-macOS-*.dmg --clobber
           gh release upload "$tag" artifacts/thixbill-update.json --clobber

@@ -18,7 +18,7 @@ public sealed class ProblemReportDialog : MatWindow
     private ProblemReportDialog(IReadOnlyList<ProblemReport> reports)
     {
         var report = reports[^1];
-        Title = report.IsHang ? "ThixBill hat nicht reagiert" : "ThixBill wurde unerwartet beendet";
+        Title = report.IsHang ? "MatBill hat nicht reagiert" : "MatBill wurde unerwartet beendet";
         Width = 640;
         SizeToContent = SizeToContent.Height;
         CanResize = false;

@@ -613,7 +613,7 @@ public sealed class DocumentForm : UserControl
     private async Task CancelAsync()
     {
         var reason = await AskTextDialog.AskAsync(Ui.WindowOf(this), $"Rechnung {_document.Number} stornieren?",
-            "ThixBill stellt eine Stornorechnung mit eigener Nummer und negativen Beträgen aus. Die Rechnung bleibt, wie sie ist, und gilt als storniert.",
+            "MatBill stellt eine Stornorechnung mit eigener Nummer und negativen Beträgen aus. Die Rechnung bleibt, wie sie ist, und gilt als storniert.",
             "Grund (optional, z. B. „falscher Betrag“)", "Stornieren", isDestructive: true);
         if (reason is null)
         {
@@ -690,7 +690,7 @@ public sealed class DocumentForm : UserControl
         }
 
         var xrechnung = _document.BuyerReference.Length > 0 && await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Als XRechnung?",
-            "Die Rechnung hat eine Referenz (Leitweg-ID?). Für eine Behörde schreibt ThixBill sie als XRechnung, sonst als ZUGFeRD (EN 16931).", "XRechnung");
+            "Die Rechnung hat eine Referenz (Leitweg-ID?). Für eine Behörde schreibt MatBill sie als XRechnung, sonst als ZUGFeRD (EN 16931).", "XRechnung");
         await PageActions.RunAsync(_frame.Message, async () =>
         {
             await File.WriteAllBytesAsync(file, DocumentService.Xml(_document, xrechnung));

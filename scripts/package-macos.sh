@@ -47,9 +47,11 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key>
   <string>info.schmoldt.thixbill</string>
   <key>CFBundleName</key>
-  <string>ThixBill</string>
+  <string>MatBill</string>
   <key>CFBundleDisplayName</key>
-  <string>ThixBill</string>
+  <string>MatBill</string>
+  <key>LSHasLocalizedDisplayName</key>
+  <true/>
   <key>CFBundleExecutable</key>
   <string>ThixBill</string>
   <key>CFBundleIconFile</key>
@@ -61,7 +63,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key>
   <string>${build}</string>
   <key>CFBundleGetInfoString</key>
-  <string>ThixBill ${version}</string>
+  <string>MatBill Desktop ${version}</string>
   <key>NSHumanReadableCopyright</key>
   <string>© Matthias Schmoldt</string>
   <key>LSMinimumSystemVersion</key>
@@ -73,18 +75,25 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleDevelopmentRegion</key>
   <string>de</string>
   <key>NSDesktopFolderUsageDescription</key>
-  <string>ThixBill liest und schreibt Bibliotheken und Belege auf deinem Schreibtisch.</string>
+  <string>MatBill liest und schreibt Bibliotheken und Belege auf deinem Schreibtisch.</string>
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>ThixBill liest und schreibt Bibliotheken, PDFs und Belege in deinen Dokumenten.</string>
+  <string>MatBill liest und schreibt Bibliotheken, PDFs und Belege in deinen Dokumenten.</string>
   <key>NSDownloadsFolderUsageDescription</key>
-  <string>ThixBill nimmt auf Wunsch Belege aus deinen Downloads.</string>
+  <string>MatBill nimmt auf Wunsch Belege aus deinen Downloads.</string>
   <key>NSRemovableVolumesUsageDescription</key>
-  <string>ThixBill öffnet Bibliotheken auf externen Laufwerken.</string>
+  <string>MatBill öffnet Bibliotheken auf externen Laufwerken.</string>
   <key>NSNetworkVolumesUsageDescription</key>
-  <string>ThixBill öffnet Bibliotheken auf Netzwerkfreigaben und der NAS (SMB).</string>
+  <string>MatBill öffnet Bibliotheken auf Netzwerkfreigaben und der NAS (SMB).</string>
 </dict>
 </plist>
 PLIST
+
+# The bundle stays ThixBill.app (updates and the launcher find it there, Matthix.Apps docs/NAMING.md §5); Finder, Dock and Launchpad show
+# the name of the product through the localized display name.
+for lang in de en Base; do
+  mkdir -p "$app/Contents/Resources/$lang.lproj"
+  printf '"CFBundleDisplayName" = "MatBill";\n"CFBundleName" = "MatBill";\n' > "$app/Contents/Resources/$lang.lproj/InfoPlist.strings"
+done
 
 # Ad-hoc signature: Apple Silicon runs only signed code. A Developer ID signature + notarization can replace it later.
 codesign --force --deep --sign - "$app"
@@ -99,7 +108,7 @@ cp -R "$app" "$dmg_root/"
 ln -s /Applications "$dmg_root/Programme"
 # hdiutil fails now and then with "Resource busy" on the CI runners (Spotlight, a disk image of the run before): try again a few times
 for attempt in 1 2 3 4 5; do
-  if hdiutil create -volname "ThixBill" -srcfolder "$dmg_root" -ov -format UDZO "$out/ThixBill-macOS-${arch}.dmg" >/dev/null; then
+  if hdiutil create -volname "MatBill" -srcfolder "$dmg_root" -ov -format UDZO "$out/ThixBill-macOS-${arch}.dmg" >/dev/null; then
     break
   fi
   if [ "$attempt" = 5 ]; then

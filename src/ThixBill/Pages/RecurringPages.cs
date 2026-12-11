@@ -16,7 +16,7 @@ namespace ThixBill.Pages;
 /// <summary>The series: the templates of invoices that come again. Neu, Bearbeiten, "Fällige jetzt erstellen" and – apart – Löschen.</summary>
 public sealed class RecurringPage : UserControl
 {
-    private readonly PageFrame _frame = new("Serien", "Rechnungen, die wiederkommen: monatliche Wartung, jährliche Lizenz. Solange ThixBill läuft, wird aus jedem fälligen Termin eine Rechnung – auf mehreren Computern nie doppelt.");
+    private readonly PageFrame _frame = new("Serien", "Rechnungen, die wiederkommen: monatliche Wartung, jährliche Lizenz. Solange MatBill läuft, wird aus jedem fälligen Termin eine Rechnung – auf mehreren Computern nie doppelt.");
     private readonly EntryList<RecurringInvoice> _list;
     private readonly Button _new = Ui.Button("plus", "Neue Serie", "MatButton.Primary");
     private readonly Button _edit = Ui.Button("edit", "Bearbeiten");

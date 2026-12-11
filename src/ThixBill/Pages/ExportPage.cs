@@ -101,7 +101,7 @@ public sealed class ExportPage : UserControl
             return;
         }
 
-        var file = await FilePicker.SaveAsync(this, "Export speichern", $"ThixBill {LibraryService.Current?.Name} {year}.zip", "ZIP-Datei", ".zip", SettingsService.Get().ExportFolder);
+        var file = await FilePicker.SaveAsync(this, "Export speichern", $"{AppInfo.DisplayName} {LibraryService.Current?.Name} {year}.zip", "ZIP-Datei", ".zip", SettingsService.Get().ExportFolder);
         if (file is null)
         {
             return;
