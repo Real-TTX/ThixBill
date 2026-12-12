@@ -1,7 +1,7 @@
 using System.Text;
 using MatBill.Core.Models;
 using MatBill.Core.Sources;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Infrastructure;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;

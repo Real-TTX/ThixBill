@@ -6,7 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using MatDesktop;
 using MatBill.Controls;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Business;
 using MatBill.Core.Infrastructure;
 using MatBill.Core.Models;
@@ -296,7 +296,7 @@ public sealed class CompanyPage : UserControl
         string Preview(string key)
         {
             var pattern = (_boxes[key].Text ?? "").Trim();
-            return NumberPattern.Problem(pattern) is { } problem ? problem : NumberPattern.Format(pattern, today, 1);
+            return NumberPattern.Problem(pattern) is { } problem ? NumberPattern.Describe(problem) : NumberPattern.Format(pattern, today, 1);
         }
 
         _numberPreview.Text = $"So sehen sie aus: {Preview(nameof(Company.InvoiceNumberPattern))} · {Preview(nameof(Company.QuoteNumberPattern))} · {Preview(nameof(Company.CustomerNumberPattern))}";

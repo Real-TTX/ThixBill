@@ -15,8 +15,9 @@ library** (a local folder ThixCloud mirrors file by file), on an **SMB share** (
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign), SQLite (Microsoft.Data.Sqlite, only
 the list of libraries), **QuestPDF** (Community licence, set in `InvoicePdf`'s static constructor), **ZUGFeRD-csharp**, **PdfPig** – the same
-document code as MatBill (`InvoicePdf`, `EInvoice` are ports of MatBill's `Services/InvoicePdf.cs` and `EInvoice.cs`; `Billing/` is a copy of
-MatBill.Core's `Billing`: change both when the arithmetic, the paper or the e-invoice changes). The scaffolding (setup, updates, autostart, tray,
+document code as MatBill (`InvoicePdf`, `EInvoice` are ports of MatBill's `Services/InvoicePdf.cs` and `EInvoice.cs`; the arithmetic, amounts, series and number ranges are
+MatBill's domain package `MatBill.Domain` (namespace `MatBill.Domain.Billing`, GitHub Packages, `MatBillDomainVersion` in Directory.Build.props, MatDesign
+docs/DOMAIN-PACKAGES.md): change them in MatBill; the paper and the e-invoice: change both). The scaffolding (setup, updates, autostart, tray,
 self test, snapshots, CI) came from MatPhoto (ThixSync); the app follows MatDesign's rules DESK, TRAY, SETUP.
 
 ## Build / run / test
@@ -64,7 +65,8 @@ src/MatBill.Core      (no UI) models, business layer (static classes), library f
   Models/              Billing (IBillRecord with Id/Revision/UpdatedAt/UpdatedBy, Customer, Product, Recipient, DocumentLine, BillDocument with
                        DocumentType Invoice/Cancellation/Quote and DocumentStatus, Payment, RecurringInvoice, Expense), Company (Firma.json), Library
                        (LibraryKind Folder/NetworkShare/MatBill/Cloud), AppSettings, SyncState, InstallerConfig, BusinessException
-  Billing/             COPY of MatBill.Core: InvoiceMath (tax once per rate), NumberPattern ({YYYY}{YY}{MM}{NNNN}, German problems), Amount, Recurrence
+  (Billing)            the package MatBill.Domain: InvoiceMath (tax once per rate), NumberPattern ({YYYY}{YY}{MM}{NNNN}; problems as keys, the German text
+                       by NumberPattern.Describe), Amount, Recurrence
   Files/               the format: LibraryLayout (PathOf a record, SafeName, PdfOf, ReceiptPathOf, folders), LibraryFiles (JSON options of the format
                        and of MatBill's API, atomic writes), LibraryJournal (own file per device, whole lines, HistoryOf), NumberClaims (FileMode.CreateNew
                        per number; ranges rechnungen/angebote/kunden/serien)

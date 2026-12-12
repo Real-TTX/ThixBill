@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Models;
 
 namespace MatBill.Core.Business;

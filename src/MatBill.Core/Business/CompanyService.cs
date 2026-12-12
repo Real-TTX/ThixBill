@@ -1,4 +1,4 @@
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Documents;
 using MatBill.Core.Models;
 using MatBill.Core.Sources;
@@ -30,7 +30,7 @@ public static class CompanyService
         {
             if (NumberPattern.Problem(pattern) is { } problem)
             {
-                throw new BusinessException(problem, field);
+                throw new BusinessException(NumberPattern.Describe(problem), field);
             }
         }
 

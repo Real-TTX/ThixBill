@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using QuestPDF.Fluent;
 using s2industries.ZUGFeRD;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Models;
 using UglyToad.PdfPig;
 

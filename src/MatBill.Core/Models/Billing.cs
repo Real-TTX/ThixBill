@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 
 namespace MatBill.Core.Models;
 

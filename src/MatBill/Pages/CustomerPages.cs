@@ -355,7 +355,7 @@ public sealed class ProductsPage : UserControl
             })
             .AddColumn("Nummer", "110", product => DataTable<Product>.TextCell(product.Number, "Mat.TextMuted"))
             .AddColumn("Einheit", "110", product => DataTable<Product>.TextCell(product.Unit, "Mat.TextMuted"))
-            .AddColumn("USt.", "80", product => DataTable<Product>.TextCell($"{MatBill.Core.Billing.Amount.Quantity(product.TaxRate)} %", "Mat.TextMuted"), alignRight: true)
+            .AddColumn("USt.", "80", product => DataTable<Product>.TextCell($"{MatBill.Domain.Billing.Amount.Quantity(product.TaxRate)} %", "Mat.TextMuted"), alignRight: true)
             .AddColumn("Preis (netto)", "140", product => DataTable<Product>.TextCell(BillCells.Money(product.UnitPrice), isStrong: true), alignRight: true);
         _list.Table.EmptyText = "Noch kein Artikel – lege deine Leistungen an.";
         _list.Table.ItemActivated += (_, product) => Ui.MainOf(this)?.ShowProductForm(product.Id);
@@ -496,7 +496,7 @@ public sealed class ProductForm : UserControl
         _description.Text = _product.Description;
         _unit.Text = _product.Unit;
         _price.Text = BillCells.Edit(_product.UnitPrice, _product.UnitPrice == Math.Round(_product.UnitPrice, 2) ? 2 : 4);
-        _taxRate.Text = MatBill.Core.Billing.Amount.Quantity(_product.TaxRate);
+        _taxRate.Text = MatBill.Domain.Billing.Amount.Quantity(_product.TaxRate);
         _taxField.IsVisible = !company.SmallBusiness;
         _active.IsChecked = _product.IsActive;
         _delete.IsVisible = !isNew;

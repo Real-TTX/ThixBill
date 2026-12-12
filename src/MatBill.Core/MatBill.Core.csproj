@@ -25,6 +25,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- invoice arithmetic, amounts, series, number ranges: MatBill's domain package (Real-TTX/MatBill src/MatBill.Domain, GitHub Packages, nuget.config) -->
+    <PackageReference Include="MatBill.Domain" Version="$(MatBillDomainVersion)" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
   </ItemGroup>

@@ -1,6 +1,6 @@
 using System.Globalization;
 using Avalonia.Controls;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Business;
 using MatBill.Core.Infrastructure;
 using MatBill.Core.Models;

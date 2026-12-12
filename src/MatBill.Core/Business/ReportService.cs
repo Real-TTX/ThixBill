@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Documents;
 using MatBill.Core.Infrastructure;
 using MatBill.Core.Models;

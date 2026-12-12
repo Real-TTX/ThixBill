@@ -62,4 +62,9 @@
     <AssemblyMetadata Include="MatBillRepository" Value="Real-TTX/MatBillDesktop" />
   </ItemGroup>
 
+  <!-- MatBill's domain package (MatDesign docs/DOMAIN-PACKAGES.md): one version for every project; raise it to take a new MatBill.Domain. -->
+  <PropertyGroup>
+    <MatBillDomainVersion>1.0.0</MatBillDomainVersion>
+  </PropertyGroup>
+
 </Project>

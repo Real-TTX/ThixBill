@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using MatDesktop;
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Models;
 
 namespace MatBill.Controls;

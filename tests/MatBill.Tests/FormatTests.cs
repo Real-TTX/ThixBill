@@ -1,4 +1,4 @@
-using MatBill.Core.Billing;
+using MatBill.Domain.Billing;
 using MatBill.Core.Documents;
 using MatBill.Core.Files;
 using MatBill.Core.Models;
